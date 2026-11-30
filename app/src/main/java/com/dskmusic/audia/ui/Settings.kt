@@ -77,6 +77,7 @@ fun SettingsScreen(nav: Nav) {
             HorizontalDivider()
             Section(R.string.interface_section)
             SwitchRow(R.string.hint_scroll, R.string.hint_scroll_hint, p.hintScroll) { p.hintScroll = it }
+            SwitchRow(R.string.vibrate_done, R.string.vibrate_done_hint, p.vibrateDone) { p.vibrateDone = it }
             HorizontalDivider()
             Section(R.string.export)
             Row(Modifier.horizontalScrollCompat(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

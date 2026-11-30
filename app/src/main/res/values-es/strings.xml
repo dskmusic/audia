@@ -238,7 +238,7 @@
     <string name="midi_slow_title">Motor lento</string>
     <string name="midi_slow_body">Este audio dura %1$s. Dettato puede tardar entre %2$d y %3$d minutos en un móvil (estimado) y necesita mucha memoria. Mantén la pantalla encendida. Puedes cancelar cuando quieras.</string>
     <string name="help_generate_t">Generar loops (experimental)</string>
-    <string name="help_generate_b">Escribe una descripción (en inglés funciona mejor) y la IA crea un loop o sample de 5 a 15 segundos en tu dispositivo. Necesita un modelo grande (unos 1,7 GB, Stable Audio 3 Small) y un móvil reciente con bastante memoria libre: tarda unas 3 veces la duración del audio. El resultado queda etiquetado como generado con IA; guárdalo en WAV o M4A, o úsalo en las otras herramientas. Powered by Stability AI.</string>
+    <string name="help_generate_b">Escribe una descripción (en inglés funciona mejor) y la IA crea un loop o sample de 5 a 30 segundos en tu dispositivo. Necesita un modelo grande (unos 1,7 GB, Stable Audio 3 Small) y un móvil reciente con bastante memoria libre: tarda unas 3 veces la duración del audio. Puedes activar Loop perfecto para obtener compases exactos al tempo que elijas. El resultado queda etiquetado como generado con IA; guárdalo en WAV o M4A, o úsalo en las otras herramientas. Powered by Stability AI.</string>
     <string name="warn_power_save">El ahorro de batería está activado: el móvil ejecuta la IA mucho más lento. Cárgalo o desactívalo.</string>
     <string name="gen_loop">Loop perfecto a un tempo</string>
     <string name="gen_loop_hint">Detecta el tempo real, lo ajusta al BPM que elijas sin cambiar el tono, recorta compases exactos y suaviza el empalme para que se repita sin cortes.</string>
@@ -246,6 +246,8 @@
     <string name="gen_bars">Compases (4/4)</string>
     <string name="gen_loop_len">Duración del loop: %1$s s</string>
     <string name="gen_done_loop">Loop listo: %1$d compases a %2$d BPM</string>
-    <string name="gen_seed_used">Semilla: %1$s (toca para copiar)</string>
+    <string name="gen_seed_used">Semilla: %1$s (toca para copiar) · tardó %2$s</string>
     <string name="seed_copied">Semilla copiada</string>
+    <string name="vibrate_done">Vibrar al terminar un trabajo largo</string>
+    <string name="vibrate_done_hint">Vibra también con el móvil en silencio (usa el canal de alarmas). Solo en tareas que tardan 8 segundos o más.</string>
 </resources>

@@ -16,6 +16,7 @@ class Prefs(ctx: Context) {
     private val _wifiOnly = mutableStateOf(sp.getBoolean("wifiOnly", true))
     private val _hintScroll = mutableStateOf(sp.getBoolean("hintScroll", true))
     private val _accel = mutableStateOf(sp.getBoolean("accel2", false))
+    private val _vibrate = mutableStateOf(sp.getBoolean("vibrateDone", true))
     private val _exportFormat = mutableIntStateOf(sp.getInt("exportFormat", 0))   // 0 WAV, 1 M4A (AAC)
     private val _exportQuality = mutableIntStateOf(sp.getInt("exportQuality", 192)) // kbps (solo M4A)
     private val _recents = mutableStateOf(sp.getString("recents", "")!!.split(',').mapNotNull { it.toLongOrNull()?.toInt() })
@@ -36,6 +37,8 @@ class Prefs(ctx: Context) {
     var exportQuality: Int get() = _exportQuality.intValue; set(v) { _exportQuality.intValue = v; sp.edit().putInt("exportQuality", v).apply() }
     /** Pequeño rebote al abrir pantallas con scroll, para indicar que hay más contenido. */
     var hintScroll: Boolean get() = _hintScroll.value; set(v) { _hintScroll.value = v; sp.edit().putBoolean("hintScroll", v).apply() }
+    /** Vibrar al terminar un trabajo largo (también con el móvil en silencio: se usa el canal de alarmas). */
+    var vibrateDone: Boolean get() = _vibrate.value; set(v) { _vibrate.value = v; sp.edit().putBoolean("vibrateDone", v).apply() }
     val recents: List<Int> get() = _recents.value
 
     fun addRecent(c: Int) {

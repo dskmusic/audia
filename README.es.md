@@ -12,7 +12,7 @@
   - *Karaoke*: voz + instrumental con modelos MDX-Net más ligeros (cuatro opciones, desde 28 MB), incluido uno que conserva los coros.
   - Forma de onda con un color por pista (una pista silenciada desaparece de ella), mezclador con volumen / silencio / solo, y exportación de la mezcla o de cada pista.
 - **Tempo y tonalidad**: BPM y tonalidad con análisis de señal clásico (sin modelo).
-- **Generar loops (experimental)**: describe un sonido y Stable Audio 3 crea un loop o sample de 5–15 s en tu dispositivo (etiquetado como generado con IA). Úsalo en las otras herramientas o guárdalo.
+- **Generar loops (experimental)**: describe un sonido y Stable Audio 3 crea un loop o sample de 5–30 s en tu dispositivo (etiquetado como generado con IA). Úsalo en las otras herramientas o guárdalo.
 - **Audio a MIDI (experimental)**: dos motores — Basic Pitch (rápido) y Dettato (multi-instrumento, lento, Apache-2.0) — con piano roll editable, transporte (reproducir, parar, bucle, mover), reproducción con sintetizador y ajustes de detección (modo melodía, sensibilidad, nota más corta, filtro de notas fantasma, detectar a partir de una pista separada). Exporta `.mid`.
 - **Guardar** en `Music/Audia` como WAV o M4A (AAC) con diálogo de nombre y tasa de bits, o compartir. Español / inglés, temas claro / oscuro / OLED, color de acento a elegir.
 

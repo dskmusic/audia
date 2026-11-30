@@ -225,7 +225,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                         vm.genLastSeed?.let { sd ->
                             // Tocar la semilla la copia al portapapeles (con la misma descripción y ajustes da el mismo resultado).
                             Text(
-                                stringResource(R.string.gen_seed_used, sd.toString()),
+                                stringResource(R.string.gen_seed_used, sd.toString(), timeText(vm.genLastSeconds)),
                                 Modifier.clickable {
                                     val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
                                     cm?.setPrimaryClip(android.content.ClipData.newPlainText("seed", sd.toString()))
@@ -577,7 +577,7 @@ private fun GenerateCard(vm: ToolsViewModel) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                LabeledSlider(stringResource(R.string.gen_duration), vm.genSeconds.toFloat(), 5f..15f, "${vm.genSeconds} s") { vm.changeGenSeconds(Math.round(it)) }
+                LabeledSlider(stringResource(R.string.gen_duration), vm.genSeconds.toFloat(), 5f..30f, "${vm.genSeconds} s") { vm.changeGenSeconds(Math.round(it)) }
             }
             LabeledSlider(stringResource(R.string.gen_steps), vm.genSteps.toFloat(), 4f..16f, "${vm.genSteps}") { vm.changeGenSteps(Math.round(it)) }
             OutlinedTextField(

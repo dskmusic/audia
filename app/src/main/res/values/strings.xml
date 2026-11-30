@@ -238,7 +238,7 @@
     <string name="midi_slow_title">Slow engine</string>
     <string name="midi_slow_body">This audio lasts %1$s. Dettato can take about %2$d to %3$d minutes on a phone (estimated) and needs a lot of memory. Keep the screen on. You can cancel at any time.</string>
     <string name="help_generate_t">Generate loops (experimental)</string>
-    <string name="help_generate_b">Type a description (English works best) and the AI creates a loop or sample of 5 to 15 seconds on your device. It needs a large model (about 1.7 GB, Stable Audio 3 Small) and a recent phone with plenty of free memory: it takes about 3 times the audio length. The result is labeled as AI-generated; save it as WAV or M4A, or use it in the other tools. Powered by Stability AI.</string>
+    <string name="help_generate_b">Type a description (English works best) and the AI creates a loop or sample of 5 to 30 seconds on your device. It needs a large model (about 1.7 GB, Stable Audio 3 Small) and a recent phone with plenty of free memory: it takes about 3 times the audio length. You can turn on Perfect loop to get whole bars at the tempo you choose. The result is labeled as AI-generated; save it as WAV or M4A, or use it in the other tools. Powered by Stability AI.</string>
     <string name="warn_power_save">Battery saver is on: the phone runs the AI much slower. Charge it or turn it off.</string>
     <string name="gen_loop">Perfect loop at a tempo</string>
     <string name="gen_loop_hint">Detects the real tempo, adjusts it to the BPM you choose without changing the pitch, cuts whole bars and smooths the join so it repeats seamlessly.</string>
@@ -246,6 +246,8 @@
     <string name="gen_bars">Bars (4/4)</string>
     <string name="gen_loop_len">Loop length: %1$s s</string>
     <string name="gen_done_loop">Loop ready: %1$d bars at %2$d BPM</string>
-    <string name="gen_seed_used">Seed: %1$s (tap to copy)</string>
+    <string name="gen_seed_used">Seed: %1$s (tap to copy) · took %2$s</string>
     <string name="seed_copied">Seed copied</string>
+    <string name="vibrate_done">Vibrate when a long task finishes</string>
+    <string name="vibrate_done_hint">Also vibrates in silent mode (it uses the alarm channel). Only for tasks that take 8 seconds or more.</string>
 </resources>

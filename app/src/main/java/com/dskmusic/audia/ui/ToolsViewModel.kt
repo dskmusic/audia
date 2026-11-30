@@ -3,7 +3,10 @@ package com.dskmusic.audia.ui
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import android.media.AudioAttributes
 import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.annotation.StringRes
@@ -72,6 +75,21 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
     /** Con el ahorro de batería el sistema limita la CPU (medido: núcleos a ~55 % de su frecuencia) y la IA va mucho más lenta. */
     private fun warnIfPowerSave() {
         if (ctx.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true) say(R.string.warn_power_save, ok = false)
+    }
+
+    /**
+     * Vibra al terminar un trabajo largo (≥ 8 s). Va por el canal de alarmas para que suene también con el móvil en silencio;
+     * se puede desactivar en Ajustes.
+     */
+    @Suppress("DEPRECATION")
+    private fun buzz(startNanos: Long) {
+        if (!AudiaApp.prefs.vibrateDone || (System.nanoTime() - startNanos) < 8_000_000_000L) return
+        try {
+            val v = ctx.getSystemService(Vibrator::class.java) ?: return
+            if (!v.hasVibrator()) return
+            val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 250, 120, 250), -1), attrs)
+        } catch (e: Exception) { Log.w("Audia", "vibrate", e) }
     }
 
     private fun say(@StringRes res: Int, vararg args: Any, ok: Boolean = true, toast: Boolean = false) { notice = Notice(res, args.toList(), ok, toast) }
@@ -336,6 +354,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         midiJob?.cancel()
         midiJob = viewModelScope.launch {
             midiBusy = true; midiProgress = 0f; Ort.keepAlive = true
+            val tJob = System.nanoTime()
             try {
                 val srcIdx = midiSource
                 val src = withContext(Dispatchers.IO) { if (srcIdx >= 0 && stemsReady && srcIdx < stemFiles.size) readStem(srcIdx) else pcm }
@@ -365,7 +384,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 notes.clear(); notes.addAll(res); undoStack.clear(); canUndo = false; selected = -1
                 synthStale = true; midiDirty = res.isNotEmpty()
-                if (res.isEmpty()) say(R.string.err_no_notes, ok = false) else { say(R.string.midi_done, res.size); resultTick++ }
+                if (res.isEmpty()) say(R.string.err_no_notes, ok = false) else { say(R.string.midi_done, res.size); resultTick++; buzz(tJob) }
             } catch (e: CancellationException) { throw e
             } catch (e: EngineMissing) { say(R.string.err_engine, ok = false)
             } catch (e: OutOfMemoryError) { Log.e("Audia", "midi OOM", e); say(R.string.err_memory, ok = false)
@@ -528,7 +547,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
                 stemMix = mix; stemPlayer = PcmPlayer(mix); stemDurSec = frames.toFloat() / Stems.RATE
                 for (i in 0 until 4) { stemGain[i] = 1f; stemMute[i] = false; stemSolo[i] = false }
                 stemsReady = true
-                say(R.string.stems_done); resultTick++
+                say(R.string.stems_done); resultTick++; buzz(t0)
             } catch (e: CancellationException) { throw e
             } catch (e: OutOfMemoryError) { Log.e("Audia", "stems OOM", e); say(R.string.err_memory, ok = false)
             } catch (e: Throwable) { Log.e("Audia", "stems", e); say(R.string.err_ai, ok = false)
@@ -619,6 +638,9 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
     /** Semilla con la que se generó el audio actual (si se dejó vacía, se elige una al azar para poder mostrarla y repetir el resultado). */
     var genLastSeed by mutableStateOf<Long?>(null)
         private set
+    /** Segundos que tardó la última generación. */
+    var genLastSeconds by mutableFloatStateOf(0f)
+        private set
     /** Loop perfecto a un tempo: se detecta el tempo real, se estira al pedido y se recorta a compases exactos. */
     var genLoop by mutableStateOf(false)
         private set
@@ -686,16 +708,16 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
                     val pk = withContext(Dispatchers.Default) { computePeaks(fit.pcm, 1000) }
                     install(fit.pcm, "AI_loop_${bpm}bpm_${fit.bars}bars_" + Saver.defaultName("").trim('_'), pk)
                     audioIsGenerated = true
-                    genLastSeed = seed
+                    genLastSeed = seed; genLastSeconds = (System.nanoTime() - t0) / 1e9f
                     configureLoop(true, 0f, 1f)             // se reproduce en bucle
                     Log.i("Audia", "loop fit: detected ${fit.detectedBpm} BPM, stretched=${fit.stretched}, ${fit.bars} bars @ $bpm")
-                    say(R.string.gen_done_loop, fit.bars, bpm); resultTick++
+                    say(R.string.gen_done_loop, fit.bars, bpm); resultTick++; buzz(t0)
                 } else {
                     val pk = withContext(Dispatchers.Default) { computePeaks(pcm, 1000) }
                     install(pcm, Saver.defaultName("AI"), pk)
                     audioIsGenerated = true
-                    genLastSeed = seed
-                    say(R.string.gen_done); resultTick++
+                    genLastSeed = seed; genLastSeconds = (System.nanoTime() - t0) / 1e9f
+                    say(R.string.gen_done); resultTick++; buzz(t0)
                 }
             } catch (e: CancellationException) { throw e
             } catch (e: EngineMissing) { say(R.string.err_engine, ok = false)

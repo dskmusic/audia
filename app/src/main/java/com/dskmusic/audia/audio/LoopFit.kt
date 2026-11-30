@@ -25,8 +25,8 @@ object LoopFit {
     /** Duración en segundos de [bars] compases (4/4) a [bpm]. */
     fun barsSeconds(bars: Int, bpm: Int): Double = bars * 4 * 60.0 / bpm
 
-    /** Compases entre los que se puede elegir para un tempo: el loop (más un margen para el crossfade) debe caber en los 15 s del modelo. */
-    fun validBars(bpm: Int): List<Int> = listOf(1, 2, 4, 8).filter { barsSeconds(it, bpm) <= 11.0 }
+    /** Compases entre los que se puede elegir para un tempo: el loop (más el margen para estirar y el crossfade) debe caber en los 30 s que se generan como máximo. */
+    fun validBars(bpm: Int): List<Int> = listOf(1, 2, 4, 8).filter { barsSeconds(it, bpm) <= 22.0 }
 
     /** [src] estéreo a 44,1 kHz. */
     suspend fun fit(src: Pcm, targetBpm: Int, bars: Int): Result {
