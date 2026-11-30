@@ -240,4 +240,10 @@
     <string name="help_generate_t">Generar loops (experimental)</string>
     <string name="help_generate_b">Escribe una descripción (en inglés funciona mejor) y la IA crea un loop o sample de 5 a 15 segundos en tu dispositivo. Necesita un modelo grande (unos 1,7 GB, Stable Audio 3 Small) y un móvil reciente con bastante memoria libre: tarda unas 3 veces la duración del audio. El resultado queda etiquetado como generado con IA; guárdalo en WAV o M4A, o úsalo en las otras herramientas. Powered by Stability AI.</string>
     <string name="warn_power_save">El ahorro de batería está activado: el móvil ejecuta la IA mucho más lento. Cárgalo o desactívalo.</string>
+    <string name="gen_loop">Loop perfecto a un tempo</string>
+    <string name="gen_loop_hint">Detecta el tempo real, lo ajusta al BPM que elijas sin cambiar el tono, recorta compases exactos y suaviza el empalme para que se repita sin cortes.</string>
+    <string name="gen_bpm">Tempo (BPM, 60–200)</string>
+    <string name="gen_bars">Compases (4/4)</string>
+    <string name="gen_loop_len">Duración del loop: %1$s s</string>
+    <string name="gen_done_loop">Loop listo: %1$d compases a %2$d BPM</string>
 </resources>

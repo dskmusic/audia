@@ -62,6 +62,9 @@ object Analyzer {
         return Analysis(bpm, key, score)
     }
 
+    /** Solo el tempo (BPM; 0 si el audio es demasiado corto). */
+    suspend fun tempoOf(x: FloatArray, sr: Int): Double = tempo(x, sr)
+
     private suspend fun tempo(x: FloatArray, sr: Int): Double {
         val n = 1024
         val hop = 512

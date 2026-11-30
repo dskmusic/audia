@@ -32,6 +32,7 @@ import com.dskmusic.audia.audio.AudioDecoder
 import com.dskmusic.audia.audio.AudioTooLongException
 import com.dskmusic.audia.audio.Analyzer
 import com.dskmusic.audia.audio.Exporter
+import com.dskmusic.audia.audio.LoopFit
 import com.dskmusic.audia.audio.MemSource
 import com.dskmusic.audia.audio.Pcm
 import com.dskmusic.audia.audio.PcmPlayer
@@ -613,6 +614,14 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var genSeed by mutableStateOf("")
         private set
+    /** Loop perfecto a un tempo: se detecta el tempo real, se estira al pedido y se recorta a compases exactos. */
+    var genLoop by mutableStateOf(false)
+        private set
+    var genBpmText by mutableStateOf("120")
+        private set
+    var genBars by mutableIntStateOf(4)
+        private set
+    val genBpm: Int get() = (genBpmText.toIntOrNull() ?: 120).coerceIn(60, 200)
     var genBusy by mutableStateOf(false)
         private set
     var genProgress by mutableFloatStateOf(0f)
@@ -625,15 +634,27 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
     fun changeGenSeconds(v: Int) { genSeconds = v.coerceIn(Generate.MIN_SEC, Generate.MAX_SEC) }
     fun changeGenSteps(v: Int) { genSteps = v.coerceIn(4, 16) }
     fun changeGenSeed(v: String) { genSeed = v.filter { it.isDigit() }.take(9) }
+    fun changeGenLoop(v: Boolean) { genLoop = v; keepBarsValid() }
+    fun changeGenBpm(v: String) { genBpmText = v.filter { it.isDigit() }.take(3); keepBarsValid() }
+    fun changeGenBars(v: Int) { genBars = v; keepBarsValid() }
+    private fun keepBarsValid() {
+        val ok = LoopFit.validBars(genBpm)
+        if (ok.isNotEmpty() && genBars !in ok) genBars = ok.last()
+    }
 
     fun runGenerate() {
         val def = AudiaApp.models.selected(Catalog.GENERATE) ?: return
-        val prompt = genPrompt.trim()
-        if (prompt.isEmpty()) { say(R.string.err_prompt, ok = false); return }
+        val prompt0 = genPrompt.trim()
+        if (prompt0.isEmpty()) { say(R.string.err_prompt, ok = false); return }
         val path = AudiaApp.models.path(def)
-        val seconds = genSeconds
+        val loop = genLoop
+        val bpm = genBpm
+        val bars = genBars
+        // Loop: se genera un poco más largo (margen para estirar y para el crossfade) y se recorta después.
+        val seconds = if (loop) Math.ceil(LoopFit.barsSeconds(bars, bpm) * 1.25 + 1.0).toInt().coerceIn(Generate.MIN_SEC, Generate.MAX_SEC) else genSeconds
         val steps = genSteps
         val seed = genSeed.toLongOrNull()
+        val prompt = if (loop && !prompt0.contains("bpm", ignoreCase = true)) "$prompt0, $bpm BPM" else prompt0
         warnIfPowerSave()
         stopAllPlayback()
         genJob?.cancel()
@@ -655,10 +676,20 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
                 val code = Generate.run(ctx, path, prompt, seconds, steps, seed, out)
                 if (code != 0 || !out.isFile) throw IllegalStateException("engine exit $code")
                 val pcm = withContext(Dispatchers.IO) { AudioDecoder.decode(ctx, Uri.fromFile(out)) }
-                val pk = withContext(Dispatchers.Default) { computePeaks(pcm, 1000) }
-                install(pcm, Saver.defaultName("AI"), pk)
-                audioIsGenerated = true
-                say(R.string.gen_done); resultTick++
+                if (loop) {
+                    val fit = withContext(Dispatchers.Default) { LoopFit.fit(pcm, bpm, bars) }
+                    val pk = withContext(Dispatchers.Default) { computePeaks(fit.pcm, 1000) }
+                    install(fit.pcm, "AI_loop_${bpm}bpm_${fit.bars}bars_" + Saver.defaultName("").trim('_'), pk)
+                    audioIsGenerated = true
+                    configureLoop(true, 0f, 1f)             // se reproduce en bucle
+                    Log.i("Audia", "loop fit: detected ${fit.detectedBpm} BPM, stretched=${fit.stretched}, ${fit.bars} bars @ $bpm")
+                    say(R.string.gen_done_loop, fit.bars, bpm); resultTick++
+                } else {
+                    val pk = withContext(Dispatchers.Default) { computePeaks(pcm, 1000) }
+                    install(pcm, Saver.defaultName("AI"), pk)
+                    audioIsGenerated = true
+                    say(R.string.gen_done); resultTick++
+                }
             } catch (e: CancellationException) { throw e
             } catch (e: EngineMissing) { say(R.string.err_engine, ok = false)
             } catch (e: OutOfMemoryError) { Log.e("Audia", "gen OOM", e); say(R.string.err_memory, ok = false)

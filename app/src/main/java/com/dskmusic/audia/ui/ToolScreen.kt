@@ -546,7 +546,26 @@ private fun GenerateCard(vm: ToolsViewModel) {
             ChipFlow {
                 GEN_EXAMPLES.forEach { ex -> FilterChip(vm.genPrompt == ex, { vm.changeGenPrompt(ex) }, { Text(ex, maxLines = 1) }, enabled = !vm.genBusy) }
             }
-            LabeledSlider(stringResource(R.string.gen_duration), vm.genSeconds.toFloat(), 5f..15f, "${vm.genSeconds} s") { vm.changeGenSeconds(Math.round(it)) }
+            SwitchRow(R.string.gen_loop, R.string.gen_loop_hint, vm.genLoop) { vm.changeGenLoop(it) }
+            if (vm.genLoop) {
+                OutlinedTextField(
+                    vm.genBpmText, { vm.changeGenBpm(it) }, Modifier.fillMaxWidth(), enabled = !vm.genBusy, singleLine = true,
+                    label = { Text(stringResource(R.string.gen_bpm)) },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                )
+                Text(stringResource(R.string.gen_bars), style = MaterialTheme.typography.labelLarge)
+                ChipFlow {
+                    com.dskmusic.audia.audio.LoopFit.validBars(vm.genBpm).forEach { b ->
+                        FilterChip(vm.genBars == b, { vm.changeGenBars(b) }, { Text("$b", maxLines = 1) }, enabled = !vm.genBusy)
+                    }
+                }
+                Text(
+                    stringResource(R.string.gen_loop_len, String.format(LocalConfiguration.current.locales[0], "%.1f", com.dskmusic.audia.audio.LoopFit.barsSeconds(vm.genBars, vm.genBpm))),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                LabeledSlider(stringResource(R.string.gen_duration), vm.genSeconds.toFloat(), 5f..15f, "${vm.genSeconds} s") { vm.changeGenSeconds(Math.round(it)) }
+            }
             LabeledSlider(stringResource(R.string.gen_steps), vm.genSteps.toFloat(), 4f..16f, "${vm.genSteps}") { vm.changeGenSteps(Math.round(it)) }
             OutlinedTextField(
                 vm.genSeed, { vm.changeGenSeed(it) }, Modifier.fillMaxWidth(), enabled = !vm.genBusy, singleLine = true,

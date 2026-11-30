@@ -240,4 +240,10 @@
     <string name="help_generate_t">Generate loops (experimental)</string>
     <string name="help_generate_b">Type a description (English works best) and the AI creates a loop or sample of 5 to 15 seconds on your device. It needs a large model (about 1.7 GB, Stable Audio 3 Small) and a recent phone with plenty of free memory: it takes about 3 times the audio length. The result is labeled as AI-generated; save it as WAV or M4A, or use it in the other tools. Powered by Stability AI.</string>
     <string name="warn_power_save">Battery saver is on: the phone runs the AI much slower. Charge it or turn it off.</string>
+    <string name="gen_loop">Perfect loop at a tempo</string>
+    <string name="gen_loop_hint">Detects the real tempo, adjusts it to the BPM you choose without changing the pitch, cuts whole bars and smooths the join so it repeats seamlessly.</string>
+    <string name="gen_bpm">Tempo (BPM, 60–200)</string>
+    <string name="gen_bars">Bars (4/4)</string>
+    <string name="gen_loop_len">Loop length: %1$s s</string>
+    <string name="gen_done_loop">Loop ready: %1$d bars at %2$d BPM</string>
 </resources>
