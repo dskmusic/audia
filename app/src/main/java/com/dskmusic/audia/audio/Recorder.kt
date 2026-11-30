@@ -15,6 +15,15 @@ class Recorder {
     private var rec: AudioRecord? = null
     private var buf = ShortArray(rate * 30)
     @Volatile private var len = 0
+    // Historial de niveles (pico de cada ~23 ms) para dibujar el medidor en vivo.
+    private val hist = FloatArray(96)
+    @Volatile private var histCount = 0
+
+    /** Últimos 96 niveles (0..1), el más reciente al final. */
+    fun levels(): FloatArray {
+        val c = histCount
+        return FloatArray(96) { i -> val idx = c - 96 + i; if (idx < 0) 0f else hist[idx % 96] }
+    }
 
     val seconds: Float get() = len.toFloat() / rate
 
@@ -28,6 +37,7 @@ class Recorder {
         if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); return false }
         rec = r
         len = 0
+        histCount = 0
         run = true
         r.startRecording()
         thread = Thread({
@@ -38,6 +48,14 @@ class Recorder {
                 if (len + n > buf.size) buf = buf.copyOf(buf.size * 2)
                 System.arraycopy(tmp, 0, buf, len, n)
                 len += n
+                var o = 0
+                while (o < n) {
+                    var m = 0
+                    for (i in o until minOf(n, o + 1024)) m = maxOf(m, Math.abs(tmp[i].toInt()))
+                    hist[histCount % 96] = m / 32768f
+                    histCount++
+                    o += 1024
+                }
                 if (len >= maxFrames) run = false
             }
         }, "audia-rec").also { it.start() }

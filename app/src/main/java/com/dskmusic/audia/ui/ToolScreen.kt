@@ -186,7 +186,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                                     }
                                 },
                                 Modifier.fillMaxWidth(),
-                                enabled = if (kind == ToolKind.GENERATE) vm.genPrompt.isNotBlank() && !vm.exporting else hasAudio && !vm.loading && !vm.recording && !vm.exporting,
+                                enabled = if (kind == ToolKind.GENERATE) vm.genPrompt.isNotBlank() && !vm.exporting else hasAudio && !vm.loading && !vm.recording && vm.countdown == 0 && !vm.exporting,
                             ) { Text(stringResource(label), maxLines = 1) }
                         }
                     }
@@ -204,7 +204,8 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                 LinearProgressIndicator({ vm.exportProgress }, Modifier.fillMaxWidth())
                 Text(stringResource(R.string.exporting), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (hasAudio && (kind != ToolKind.GENERATE || vm.audioIsGenerated)) {
+            val capturing = vm.countdown > 0 || vm.recording    // mientras se cuenta o se graba, solo se ve la grabación
+            if (hasAudio && !capturing && (kind != ToolKind.GENERATE || vm.audioIsGenerated)) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Column(Modifier.padding(12.dp)) { WavePlayer(vm) }
                 }
@@ -244,7 +245,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                     }
                 }
             }
-            if (kind == ToolKind.MIDI) Text(stringResource(R.string.midi_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (kind == ToolKind.MIDI && !capturing) Text(stringResource(R.string.midi_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -322,6 +323,8 @@ private fun stemFileName(kind: Int, i: Int) = if (kind == 1) listOf("vocals", "i
 
 @Composable
 private fun SourceCard(vm: ToolsViewModel, onOpen: () -> Unit, onRecord: () -> Unit, onStopRecord: () -> Unit, onSave: () -> Unit) {
+    if (vm.countdown > 0) { CountdownCard(vm.countdown) { vm.cancelCountdown() }; return }
+    if (vm.recording) { RecordingCard(vm.recSeconds, vm.recWave, onStopRecord); return }
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val a = vm.audio

@@ -253,4 +253,6 @@
     <string name="rec_countdown_setting">Countdown before recording</string>
     <string name="rec_countdown_hint">Three beeps (at the media volume) and a final one, so you can get ready. Recording starts right after.</string>
     <string name="rec_get_ready">Recording starts in…</string>
+    <string name="rec_label">REC</string>
+    <string name="rec_tip">Get close to the sound and keep the room quiet. Recording starts when the counter ends.</string>
 </resources>

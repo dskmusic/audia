@@ -131,6 +131,9 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var recSeconds by mutableFloatStateOf(0f)
         private set
+    /** Niveles de entrada en vivo mientras se graba (para el medidor). */
+    var recWave by mutableStateOf(FloatArray(0))
+        private set
     /** Cuenta atrás antes de grabar (3, 2, 1; 0 = no hay). */
     var countdown by mutableIntStateOf(0)
         private set
@@ -226,7 +229,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
                 player?.let { playing = it.isPlaying; positionSec = it.position().toFloat() / it.rate } ?: run { playing = false }
                 midiPlayer?.let { midiPlaying = it.isPlaying; midiPosSec = it.position().toFloat() / it.rate } ?: run { midiPlaying = false }
                 stemPlayer?.let { stemPlaying = it.isPlaying; stemPosSec = it.position().toFloat() / it.rate } ?: run { stemPlaying = false }
-                recorder?.let { recSeconds = it.seconds }
+                recorder?.let { recSeconds = it.seconds; recWave = it.levels() }
             }
         }
     }
@@ -336,7 +339,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun stopRecording() {
         val r = recorder ?: return
-        recorder = null; recording = false
+        recorder = null; recording = false; recWave = FloatArray(0)
         val pcm = r.stop()
         if (pcm == null) { say(R.string.err_record_short, ok = false); return }
         val name = Saver.defaultName("Rec")

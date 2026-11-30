@@ -253,4 +253,6 @@
     <string name="rec_countdown_setting">Cuenta atrás antes de grabar</string>
     <string name="rec_countdown_hint">Tres pitidos (con el volumen multimedia) y uno final, para que te prepares. La grabación empieza justo después.</string>
     <string name="rec_get_ready">La grabación empieza en…</string>
+    <string name="rec_label">REC</string>
+    <string name="rec_tip">Acércate al sonido y procura que haya silencio. La grabación empieza al terminar la cuenta.</string>
 </resources>
