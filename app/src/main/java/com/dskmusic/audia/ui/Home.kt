@@ -60,7 +60,7 @@ fun HomeScreen(vm: ToolsViewModel, nav: Nav) {
                     .padding(start = 20.dp, end = 20.dp, top = 52.dp, bottom = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly,
             ) {
-                AppLogo(92.dp)
+                AppLogo(72.dp)
                 AppTitle(38.sp)
                 Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -91,7 +91,7 @@ private fun ToolCard(icon: ImageVector, title: Int, desc: Int, experimental: Boo
         Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Bottom) {

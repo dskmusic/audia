@@ -24,11 +24,11 @@
 
     <!-- Herramientas -->
     <string name="tool_midi">Audio a MIDI</string>
-    <string name="tool_midi_d">Convierte una voz, un silbido o un instrumento en notas editables.</string>
+    <string name="tool_midi_d">Convierte una melodía en notas.</string>
     <string name="tool_stems">Separar pistas</string>
-    <string name="tool_stems_d">Divide una canción en voz, batería, bajo y otros.</string>
+    <string name="tool_stems_d">Voz, batería, bajo y más.</string>
     <string name="tool_analyze">Tempo y tonalidad</string>
-    <string name="tool_analyze_d">Detecta el BPM y la tonalidad de cualquier audio.</string>
+    <string name="tool_analyze_d">BPM y tonalidad de cualquier audio.</string>
 
     <!-- Ajustes -->
     <string name="settings">Ajustes</string>
@@ -217,7 +217,7 @@
     <string name="loop_all">Repetir</string>
     <string name="experimental">(experimental)</string>
     <string name="tool_generate">Generar loops</string>
-    <string name="tool_generate_d">Crea loops y samples a partir de una descripción con IA.</string>
+    <string name="tool_generate_d">Crea loops a partir de un texto.</string>
     <string name="generate">Generar</string>
     <string name="busy_generate">Generando… %1$s</string>
     <string name="gen_done">Audio generado</string>

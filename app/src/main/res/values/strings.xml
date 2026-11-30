@@ -24,11 +24,11 @@
 
     <!-- Tools -->
     <string name="tool_midi">Audio to MIDI</string>
-    <string name="tool_midi_d">Turn a voice, whistle or instrument into notes you can edit.</string>
+    <string name="tool_midi_d">Turn a melody into notes.</string>
     <string name="tool_stems">Separate tracks</string>
-    <string name="tool_stems_d">Split a song into vocals, drums, bass and other.</string>
+    <string name="tool_stems_d">Vocals, drums, bass and more.</string>
     <string name="tool_analyze">Tempo and key</string>
-    <string name="tool_analyze_d">Detect the BPM and the musical key of any audio.</string>
+    <string name="tool_analyze_d">BPM and key of any audio.</string>
 
     <!-- Settings -->
     <string name="settings">Settings</string>
@@ -217,7 +217,7 @@
     <string name="loop_all">Repeat</string>
     <string name="experimental">(experimental)</string>
     <string name="tool_generate">Generate loops</string>
-    <string name="tool_generate_d">Create loops and samples from a text description with AI.</string>
+    <string name="tool_generate_d">Create loops from a text prompt.</string>
     <string name="generate">Generate</string>
     <string name="busy_generate">Generating… %1$s</string>
     <string name="gen_done">Audio generated</string>
