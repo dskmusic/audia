@@ -34,7 +34,11 @@ object Engine {
 
     fun workDir(ctx: Context) = File(ctx.cacheDir, "engine").apply { mkdirs() }
 
-    val threads: Int get() = Runtime.getRuntime().availableProcessors().coerceIn(2, 8)
+    /**
+     * Hilos del motor. 4 y no 8: con 8 los hilos caen en núcleos pequeños u ocupados y los puntos de sincronización de ggml
+     * esperan al más lento (en un móvil con la RAM llena tardó 4 veces más que con 4 hilos, medido).
+     */
+    val threads: Int get() = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
 
     /** Ejecuta el CLI con [args]. [onLine] recibe cada línea de salida. Devuelve el código de salida; al cancelar mata el proceso. */
     suspend fun run(ctx: Context, args: List<String>, onLine: (String) -> Unit = {}): Int = withContext(Dispatchers.IO) {
