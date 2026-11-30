@@ -1,0 +1,98 @@
+{
+  "models": [
+    {
+      "id": "basicpitch",
+      "group": "midi",
+      "tier": "light",
+      "name": "Basic Pitch",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "name": "nmp.onnx",
+          "size": 230444,
+          "sha256": "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec",
+          "url": "https://raw.githubusercontent.com/spotify/basic-pitch/fa5997af0a8210982619003269994a1be25eddf3/basic_pitch/saved_models/icassp_2022/nmp.onnx"
+        }
+      ]
+    },
+    {
+      "id": "htdemucs",
+      "group": "stems",
+      "tier": "quality",
+      "name": "HTDemucs",
+      "license": "MIT",
+      "files": [
+        {
+          "name": "htdemucs.onnx",
+          "size": 304321552,
+          "sha256": "d2b401f322558cd57d67a752ed7be3fa55178a0626011eda8ac7bb74e17280c0",
+          "url": "https://huggingface.co/smank/htdemucs-onnx/resolve/fb1fd25aa6260c253d86bbb4aa26b73aebc79f10/htdemucs.onnx"
+        }
+      ]
+    },
+    {
+      "id": "mdx9482",
+      "group": "karaoke",
+      "tier": "light",
+      "name": "MDX-Net 9482",
+      "license": "UVR MDX-Net",
+      "mdx": { "dimF": 2048, "output": "vocals" },
+      "files": [
+        {
+          "name": "UVR_MDXNET_9482.onnx",
+          "size": 29704436,
+          "sha256": "f4f365207c56deb115bceedff3ad8fe98a751c745f9e370cecec6226b8b47184",
+          "url": "https://huggingface.co/Politrees/UVR_resources/resolve/929e057b81aa49bc2e6490bef8671f47b2c120f6/models/MDXNet/UVR_MDXNET_9482.onnx"
+        }
+      ]
+    },
+    {
+      "id": "mdxkara",
+      "group": "karaoke",
+      "tier": "light",
+      "name": "MDX-Net KARA (coros)",
+      "license": "UVR MDX-Net",
+      "mdx": { "dimF": 2048, "output": "vocals" },
+      "files": [
+        {
+          "name": "UVR_MDXNET_KARA.onnx",
+          "size": 29704436,
+          "sha256": "e3167c87333a48548413e972a286bf40bf5694001d2853861eb1435953f02d63",
+          "url": "https://huggingface.co/Politrees/UVR_resources/resolve/929e057b81aa49bc2e6490bef8671f47b2c120f6/models/MDXNet/UVR_MDXNET_KARA.onnx"
+        }
+      ]
+    },
+    {
+      "id": "mdxinstmain",
+      "group": "karaoke",
+      "tier": "balanced",
+      "name": "MDX-Net Inst Main",
+      "license": "UVR MDX-Net",
+      "mdx": { "dimF": 2048, "output": "instrumental" },
+      "files": [
+        {
+          "name": "UVR-MDX-NET-Inst_Main.onnx",
+          "size": 52786726,
+          "sha256": "8ab401dfe4a548b87deb64f975294bd56ff946aa32903f53b4b24bb13b2cce1e",
+          "url": "https://huggingface.co/Politrees/UVR_resources/resolve/929e057b81aa49bc2e6490bef8671f47b2c120f6/models/MDXNet/UVR-MDX-NET-Inst_Main.onnx"
+        }
+      ]
+    },
+    {
+      "id": "mdxinsthq3",
+      "group": "karaoke",
+      "tier": "quality",
+      "name": "MDX-Net Inst HQ 3",
+      "license": "UVR MDX-Net",
+      "mdx": { "dimF": 3072, "output": "instrumental" },
+      "files": [
+        {
+          "name": "UVR-MDX-NET-Inst_HQ_3.onnx",
+          "size": 66759214,
+          "sha256": "317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc",
+          "url": "https://huggingface.co/Politrees/UVR_resources/resolve/929e057b81aa49bc2e6490bef8671f47b2c120f6/models/MDXNet/UVR-MDX-NET-Inst_HQ_3.onnx"
+        }
+      ]
+    }
+  ]
+}

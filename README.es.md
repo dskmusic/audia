@@ -1,0 +1,55 @@
+# Audia by DSK
+
+**Herramientas de música con IA que se ejecutan en tu Android: separar pistas, karaoke, tempo y tonalidad, y audio a MIDI. No se sube nada.**
+
+[English](README.md)
+
+## Funciones
+- **Abrir audio**: selector de archivos, **Compartir → Audia**, **Abrir con**, o grabar con el micrófono (el permiso solo se pide entonces). MP3, M4A/AAC, WAV, FLAC y OGG (lo que decodifique el móvil).
+- **Reproductor con forma de onda**: tocar o arrastrar para ir a un punto, repetir una región, velocidad 0,5×–1,5× sin cambiar el tono.
+- **Separar pistas**
+  - *Completa*: voz, batería, bajo y otros (HTDemucs). La más completa y la más pesada.
+  - *Karaoke*: voz + instrumental con modelos MDX-Net más ligeros (cuatro opciones, desde 28 MB), incluido uno que conserva los coros.
+  - Forma de onda con un color por pista (una pista silenciada desaparece de ella), mezclador con volumen / silencio / solo, y exportación de la mezcla o de cada pista.
+- **Tempo y tonalidad**: BPM y tonalidad con análisis de señal clásico (sin modelo).
+- **Audio a MIDI (experimental)**: Basic Pitch con piano roll editable, transporte (reproducir, parar, bucle, mover), reproducción con sintetizador y ajustes de detección (modo melodía, sensibilidad, nota más corta, filtro de notas fantasma, detectar a partir de una pista separada). Exporta `.mid`.
+- **Guardar** en `Music/Audia` como WAV o M4A (AAC) con diálogo de nombre y tasa de bits, o compartir. Español / inglés, temas claro / oscuro / OLED, color de acento a elegir.
+
+## Capturas
+<p align="center">
+<img src=".github/images/en/01.jpg" width="180" />
+<img src=".github/images/en/02.jpg" width="180" />
+<img src=".github/images/en/03.jpg" width="180" />
+<img src=".github/images/en/04.jpg" width="180" />
+</p>
+
+## Privacidad
+Todo el procesamiento ocurre **en el dispositivo**. Tu audio nunca se sube. La app solo usa internet para descargar modelos de IA (bajo demanda, con SHA-256 verificado, solo con Wi-Fi por defecto). Sin anuncios, analítica ni telemetría (el inicializador de telemetría de ONNX Runtime se elimina del manifiesto).
+
+## Modelos de IA
+Los modelos **no** van en el APK ni en este repositorio. El catálogo es un dato (`app/src/main/assets/models.json`):
+
+| Función | Modelo | Tamaño |
+|---|---|---|
+| Audio a MIDI | Basic Pitch | 0,2 MB |
+| Separar pistas (completa) | HTDemucs | 290 MB |
+| Karaoke | MDX-Net 9482 / KARA / Inst Main / Inst HQ 3 | 28 / 28 / 50 / 63 MB |
+
+Consulta [NOTICE](NOTICE) para las licencias. Motor: ONNX Runtime para Android (CPU por defecto; la aceleración XNNPACK es experimental y está desactivada).
+
+## Limitaciones
+- Separar una canción tarda en un móvil (unos 1,25 s de proceso por cada segundo de audio con el modelo completo en un Dimensity 9300).
+- Audio a MIDI funciona mejor con una melodía clara; las mezclas densas son menos precisas. Para canciones, separa antes las pistas y detecta a partir de la voz o del bajo.
+- El audio está limitado a 10 minutos. Aún no hay exportación a FLAC, eliminación de ruido ni generación con IA.
+
+## Compilar
+Abre la carpeta en Android Studio y pulsa ▶, o ejecuta `./gradlew assembleDebug`. `local.properties` lo genera el IDE (`sdk.dir`).
+
+## Publicar una versión
+GitHub → Actions → **Build release APK** → Run workflow. Compila un APK y un AAB firmados (secretos `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) y los publica como `Audia.apk` y `Audia.aab`.
+
+## Arquitectura
+Kotlin + Jetpack Compose (Material 3), MVVM. `ui` pantallas y view model · `audio` decodificación, reproducción, grabación, exportación y análisis de señal · `ai` envoltorios de ONNX Runtime, pre/post-procesado y catálogo de modelos · `midi` notas, escritor de `.mid`, sintetizador y limpieza de notas · `models` descargas y almacenamiento · `settings` preferencias.
+
+## Licencia
+Apache 2.0 — ver [LICENSE](LICENSE) y [NOTICE](NOTICE). Hecho con ❤️ por [DSK](https://www.dskmusic.com/dsk_dev_redirect.php) · dskmusicapps@gmail.com

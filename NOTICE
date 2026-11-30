@@ -1,0 +1,26 @@
+Audia by DSK
+Copyright 2026 DSK
+Este producto incluye software desarrollado por DSK.
+Web del autor: https://www.dskmusic.com/dsk_dev_redirect.php
+Si redistribuyes Audia o una obra derivada (el código, una aplicación compilada o un fork), debes conservar este
+archivo NOTICE y mencionar al autor original ("Audia by DSK") con un enlace a la web de arriba, por ejemplo en la
+documentación, en la pantalla "Acerca de" o en Ajustes de tu aplicación (según el apartado 4(d) de la Licencia
+Apache 2.0).
+If you redistribute Audia or a derivative work (source code, compiled app or fork), you must keep this NOTICE
+file and credit the original author ("Audia by DSK") with a link to the website above, for example in the
+documentation, in an "About" screen or in your app's Settings (per section 4(d) of the Apache License 2.0).
+
+Libraries: AndroidX, Jetpack Compose, kotlinx.coroutines and kotlinx.serialization (Apache 2.0).
+ONNX Runtime (MIT, Copyright (c) Microsoft Corporation) is bundled to run the AI models on the device.
+
+AI models (NOT included in the app or in this repository; downloaded on demand by the user's device):
+- Basic Pitch (spotify/basic-pitch, ONNX file from the upstream repository) - Apache-2.0. Bittner et al., "A Lightweight
+  Instrument-Agnostic Model for Polyphonic Note Transcription and Multipitch Estimation", ICASSP 2022.
+- HTDemucs (facebookresearch/demucs - MIT; ONNX export by smank, smank/htdemucs-onnx - MIT). Rouard, Massa and
+  Defossez, "Hybrid Transformers for Music Source Separation", ICASSP 2023.
+- MDX-Net models of the Ultimate Vocal Remover (UVR) project: UVR_MDXNET_9482, UVR_MDXNET_KARA, UVR-MDX-NET-Inst_Main and
+  UVR-MDX-NET-Inst_HQ_3, downloaded from the Politrees/UVR_resources mirror on Hugging Face (tagged MIT). These weights were
+  released by their community authors (Anjok07, aufr33, Kim and others) and the upstream repository
+  (TRvlvr/model_repo) does not state a license: they are used here for non-commercial purposes only. MDX-Net:
+  Kim et al., "KUIELab-MDX-Net", Music Demixing Challenge 2021.
+Model licenses and attributions apply to the downloaded files.
