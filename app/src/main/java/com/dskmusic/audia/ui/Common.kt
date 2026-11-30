@@ -277,3 +277,19 @@ fun Modifier.hintedScroll(state: androidx.compose.foundation.ScrollState? = null
     }
     this.verticalScroll(st)
 }
+
+
+/**
+ * Fila de chips que se parte en varias líneas. Los chips de Material piden 48 dp de zona táctil, lo que dejaba mucho hueco
+ * vertical entre líneas; aquí se baja a 40 dp (el chip mide 32 dp) y sin separación extra.
+ */
+@Composable
+fun ChipFlow(content: @Composable androidx.compose.foundation.layout.FlowRowScope.() -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 40.dp,
+    ) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp), content = content,
+        )
+    }
+}

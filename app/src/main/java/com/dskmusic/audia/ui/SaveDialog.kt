@@ -41,7 +41,7 @@ fun SaveDialog(defaultName: String, midi: Boolean, onDismiss: () -> Unit, onSave
                 OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.file_name)) }, suffix = { Text(".$ext") })
                 if (!midi) {
                     Text(stringResource(R.string.format), style = MaterialTheme.typography.labelLarge)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChipFlow {
                         listOf("WAV", "M4A (AAC)").forEachIndexed { i, l -> FilterChip(format == i, { format = i }, { Text(l, maxLines = 1) }) }
                     }
                     if (format == 1) LabeledSlider(stringResource(R.string.bitrate), kbps.toFloat(), 96f..320f, "$kbps kbps") { kbps = it.toInt() }

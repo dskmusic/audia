@@ -65,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -296,7 +297,7 @@ private fun SourceCard(vm: ToolsViewModel, onOpen: () -> Unit, onRecord: () -> U
                         Column(Modifier.weight(1f)) {
                             Text(vm.audioName, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             Text(
-                                "${timeText(vm.durationSec)} · ${"%.1f".format(a.rate / 1000f)} kHz · " + stringResource(if (a.channels == 1) R.string.mono else R.string.stereo),
+                                "${timeText(vm.durationSec)} · ${String.format(LocalConfiguration.current.locales[0], "%.1f", a.rate / 1000f)} kHz · " + stringResource(if (a.channels == 1) R.string.mono else R.string.stereo),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -345,7 +346,7 @@ private fun MidiPanel(vm: ToolsViewModel, zoom: Float, onZoom: (Float) -> Unit, 
             )
             LabeledSlider(stringResource(R.string.zoom), zoom, 30f..300f, "${zoom.toInt()} px/s") { onZoom(it) }
             Text(
-                if (sel != null) "${noteName(sel.pitch)} · ${"%.2f".format(sel.start)} s – ${"%.2f".format(sel.end)} s" else stringResource(R.string.no_note_selected),
+                if (sel != null) "${noteName(sel.pitch)} · ${String.format(LocalConfiguration.current.locales[0], "%.2f", sel.start)} s – ${String.format(LocalConfiguration.current.locales[0], "%.2f", sel.end)} s" else stringResource(R.string.no_note_selected),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -373,13 +374,13 @@ private fun StemsPanel(vm: ToolsViewModel, resultMod: Modifier, onSave: (SaveReq
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.stems_mode), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipFlow {
                 FilterChip(vm.stemMode == 0, { vm.selectStemMode(0) }, { Text(stringResource(R.string.mode_full), maxLines = 1) }, enabled = !vm.stemsBusy)
                 FilterChip(vm.stemMode == 1, { vm.selectStemMode(1) }, { Text(stringResource(R.string.mode_karaoke), maxLines = 1) }, enabled = !vm.stemsBusy)
             }
             if (vm.stemMode == 1) {
                 val chosen = mm.selected(Catalog.KARAOKE)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipFlow {
                     mm.variants(Catalog.KARAOKE).forEach { def ->
                         FilterChip(chosen?.id == def.id, { AudiaApp.prefs.setModel(Catalog.KARAOKE, def.id) }, { Text("${def.name} · ${sizeText(def.totalSize)}", maxLines = 1) }, enabled = !vm.stemsBusy)
                     }
@@ -438,7 +439,7 @@ private fun AnalyzePanel(vm: ToolsViewModel, resultMod: Modifier) {
                 Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     Column {
                         Text(stringResource(R.string.bpm), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(if (r.bpm > 0) "%.1f".format(r.bpm) else "—", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text(if (r.bpm > 0) String.format(LocalConfiguration.current.locales[0], "%.1f", r.bpm) else "—", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                     Column {
                         Text(stringResource(R.string.key), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -459,7 +460,7 @@ private fun DetectionCard(vm: ToolsViewModel) {
             Text(stringResource(R.string.midi_settings), style = MaterialTheme.typography.titleSmall)
             if (vm.stemsReady) {
                 Text(stringResource(R.string.midi_source), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipFlow {
                     FilterChip(vm.midiSource < 0, { vm.chooseMidiSource(-1) }, { Text(stringResource(R.string.midi_source_original), maxLines = 1) }, enabled = !vm.midiBusy)
                     stemItems(vm.stemKind).forEach { item ->
                         FilterChip(vm.midiSource == item.index, { vm.chooseMidiSource(item.index) }, { Text(stringResource(item.label), maxLines = 1) }, enabled = !vm.midiBusy)
@@ -467,7 +468,7 @@ private fun DetectionCard(vm: ToolsViewModel) {
                 }
             }
             Text(stringResource(R.string.midi_mode), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipFlow {
                 FilterChip(!p.melody, { vm.changeMidiParams(p.copy(melody = false)); vm.applyMidiParams() }, { Text(stringResource(R.string.mode_poly), maxLines = 1) })
                 FilterChip(p.melody, { vm.changeMidiParams(p.copy(melody = true)); vm.applyMidiParams() }, { Text(stringResource(R.string.mode_melody), maxLines = 1) })
             }
