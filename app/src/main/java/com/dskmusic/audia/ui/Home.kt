@@ -57,12 +57,11 @@ fun HomeScreen(vm: ToolsViewModel, nav: Nav) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             Column(
                 Modifier.fillMaxWidth().heightIn(min = maxHeight).verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 52.dp, bottom = 12.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly,
             ) {
                 AppLogo(72.dp)
                 AppTitle(38.sp)
-                Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ToolCard(Icons.Default.GraphicEq, R.string.tool_stems, R.string.tool_stems_d) { open(ToolKind.STEMS) }
                     ToolCard(Icons.Default.Speed, R.string.tool_analyze, R.string.tool_analyze_d) { open(ToolKind.ANALYZE) }

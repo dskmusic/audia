@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Audia by DSK</string>
-    <string name="tagline">AI music tools that run on your device: audio to MIDI, stem separation and more.</string>
     <string name="made_with">Made with ❤️ by</string>
 
     <!-- Generic -->
