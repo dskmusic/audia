@@ -7,7 +7,8 @@ import com.dskmusic.audia.audio.MemSource
 import com.dskmusic.audia.audio.Pcm
 import com.dskmusic.audia.midi.Note
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -34,6 +35,9 @@ object Engine {
 
     fun workDir(ctx: Context) = File(ctx.cacheDir, "engine").apply { mkdirs() }
 
+    /** Registro del último trabajo (--log-file): se puede leer con `adb shell run-as <app> cat cache/engine/engine.log`. */
+    fun logFile(ctx: Context) = File(workDir(ctx), "engine.log")
+
     /**
      * Hilos del motor. 4 y no 8: con 8 los hilos caen en núcleos pequeños u ocupados y los puntos de sincronización de ggml
      * esperan al más lento (en un móvil con la RAM llena tardó 4 veces más que con 4 hilos, medido).
@@ -44,16 +48,22 @@ object Engine {
     suspend fun run(ctx: Context, args: List<String>, onLine: (String) -> Unit = {}): Int = withContext(Dispatchers.IO) {
         val pb = ProcessBuilder(listOf(exe(ctx).path) + args).redirectErrorStream(true)
         pb.directory(workDir(ctx))
-        pb.environment()["LD_LIBRARY_PATH"] = ctx.applicationInfo.nativeLibraryDir
+        val env = pb.environment()
+        env["LD_LIBRARY_PATH"] = ctx.applicationInfo.nativeLibraryDir
+        // El motor crea archivos temporales (caché del modelo): en una app /data/local/tmp no es escribible, hay que darle una carpeta propia.
+        env["TMPDIR"] = workDir(ctx).path
+        env["HOME"] = workDir(ctx).path
         val p = pb.start()
-        val handle = coroutineContext.job.invokeOnCompletion { if (p.isAlive) p.destroyForcibly() }
+        // Cancelar = matar el proceso. readLine() no responde a la cancelación de la corrutina: sin esto la app seguía "ocupada"
+        // hasta que el motor terminaba solo.
+        val killer = launch { try { awaitCancellation() } finally { if (p.isAlive) p.destroyForcibly() } }
         try {
             p.inputStream.bufferedReader().use { r ->
                 while (true) { val l = r.readLine() ?: break; onLine(l) }
             }
             p.waitFor()
         } finally {
-            handle.dispose()
+            killer.cancel()
             if (p.isAlive) p.destroyForcibly()
         }
     }
@@ -79,7 +89,7 @@ object Dettato {
             ctx,
             listOf(
                 "--family", "dettato", "--model", modelPath, "--task", "midi", "--backend", "cpu", "--threads", Engine.threads.toString(),
-                "--session-option", "dettato.window_hop_sec=4", "--audio", wav.path, "--out-dir", out.path,
+                "--session-option", "dettato.window_hop_sec=4", "--audio", wav.path, "--out-dir", out.path, "--log-file", Engine.logFile(ctx).path,
             ),
         ) { if (it.startsWith("text_output=")) json = it.removePrefix("text_output=") }
         out.deleteRecursively()
@@ -121,6 +131,7 @@ object Generate {
             listOf(
                 "--task", "gen", "--family", "stable_audio", "--model", modelPath, "--backend", "cpu", "--threads", Engine.threads.toString(),
                 "--text", prompt, "--duration-seconds", seconds.toString(), "--num-inference-steps", steps.toString(), "--out", out.path,
+                "--log-file", Engine.logFile(ctx).path,
             ),
         )
         if (seed != null) { args += "--seed"; args += seed.toString() }
