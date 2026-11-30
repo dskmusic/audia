@@ -211,6 +211,8 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun permissionDenied() = say(R.string.err_mic_denied, ok = false)
 
+    fun seedCopied() = say(R.string.seed_copied)
+
     // =============== Carga ===============
     fun load(uri: Uri) {
         loadJob?.cancel()
@@ -614,6 +616,9 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var genSeed by mutableStateOf("")
         private set
+    /** Semilla con la que se generó el audio actual (si se dejó vacía, se elige una al azar para poder mostrarla y repetir el resultado). */
+    var genLastSeed by mutableStateOf<Long?>(null)
+        private set
     /** Loop perfecto a un tempo: se detecta el tempo real, se estira al pedido y se recorta a compases exactos. */
     var genLoop by mutableStateOf(false)
         private set
@@ -653,7 +658,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         // Loop: se genera un poco más largo (margen para estirar y para el crossfade) y se recorta después.
         val seconds = if (loop) Math.ceil(LoopFit.barsSeconds(bars, bpm) * 1.25 + 1.0).toInt().coerceIn(Generate.MIN_SEC, Generate.MAX_SEC) else genSeconds
         val steps = genSteps
-        val seed = genSeed.toLongOrNull()
+        val seed: Long = genSeed.toLongOrNull() ?: kotlin.random.Random.nextLong(1L, 999_999_999L)
         val prompt = if (loop && !prompt0.contains("bpm", ignoreCase = true)) "$prompt0, $bpm BPM" else prompt0
         warnIfPowerSave()
         stopAllPlayback()
@@ -681,6 +686,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
                     val pk = withContext(Dispatchers.Default) { computePeaks(fit.pcm, 1000) }
                     install(fit.pcm, "AI_loop_${bpm}bpm_${fit.bars}bars_" + Saver.defaultName("").trim('_'), pk)
                     audioIsGenerated = true
+                    genLastSeed = seed
                     configureLoop(true, 0f, 1f)             // se reproduce en bucle
                     Log.i("Audia", "loop fit: detected ${fit.detectedBpm} BPM, stretched=${fit.stretched}, ${fit.bars} bars @ $bpm")
                     say(R.string.gen_done_loop, fit.bars, bpm); resultTick++
@@ -688,6 +694,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
                     val pk = withContext(Dispatchers.Default) { computePeaks(pcm, 1000) }
                     install(pcm, Saver.defaultName("AI"), pk)
                     audioIsGenerated = true
+                    genLastSeed = seed
                     say(R.string.gen_done); resultTick++
                 }
             } catch (e: CancellationException) { throw e

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -221,6 +222,18 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                     ToolKind.ANALYZE -> AnalyzePanel(vm, resultMod)
                     ToolKind.GENERATE -> Column(resultMod.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.gen_ai_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        vm.genLastSeed?.let { sd ->
+                            // Tocar la semilla la copia al portapapeles (con la misma descripción y ajustes da el mismo resultado).
+                            Text(
+                                stringResource(R.string.gen_seed_used, sd.toString()),
+                                Modifier.clickable {
+                                    val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
+                                    cm?.setPrimaryClip(android.content.ClipData.newPlainText("seed", sd.toString()))
+                                    vm.seedCopied()
+                                },
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         Button({ saveReq = SaveReq.Audio }, enabled = !vm.exporting) { Icon(Icons.Default.Save, null); Text(stringResource(R.string.save), Modifier.padding(start = 8.dp), maxLines = 1) }
                         Text(stringResource(R.string.use_in_tool), style = MaterialTheme.typography.labelLarge)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

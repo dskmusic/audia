@@ -230,7 +230,7 @@
     <string name="gen_steps">Quality steps</string>
     <string name="gen_seed">Seed</string>
     <string name="gen_seed_random">Random</string>
-    <string name="gen_note">Powered by Stability AI. The audio is generated on your device (about 3× the duration, 1.3 GB of RAM) and is labeled as AI-generated. Below 5 seconds the model only makes noise. The same seed and prompt give the same result.</string>
+    <string name="gen_note">Powered by Stability AI. The audio is generated on your device (about 3× the duration, 1.3 GB of RAM) and is labeled as AI-generated. The same seed and prompt give the same result.</string>
     <string name="group_generate">Generate loops (text to audio)</string>
     <string name="midi_engine">Engine</string>
     <string name="hint_basicpitch">Fast. Best with a single clear melody.</string>
@@ -246,4 +246,6 @@
     <string name="gen_bars">Bars (4/4)</string>
     <string name="gen_loop_len">Loop length: %1$s s</string>
     <string name="gen_done_loop">Loop ready: %1$d bars at %2$d BPM</string>
+    <string name="gen_seed_used">Seed: %1$s (tap to copy)</string>
+    <string name="seed_copied">Seed copied</string>
 </resources>
