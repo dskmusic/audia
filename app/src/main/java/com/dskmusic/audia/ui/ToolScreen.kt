@@ -109,7 +109,7 @@ private fun mdxHint(id: String) = when (id) {
 
 fun toolTitle(k: ToolKind) = when (k) {
     ToolKind.PLAYER -> R.string.my_audio; ToolKind.MIDI -> R.string.tool_midi; ToolKind.STEMS -> R.string.tool_stems
-    ToolKind.ANALYZE -> R.string.tool_analyze; ToolKind.GENERATE -> R.string.tool_generate
+    ToolKind.ANALYZE -> R.string.tool_analyze; ToolKind.GENERATE -> R.string.tool_generate; ToolKind.COMPOSE -> R.string.tool_compose
 }
 
 @Composable
@@ -162,6 +162,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                         if (busy) {
                             val (text, prog) = when {
                                 vm.genBusy -> stringResource(R.string.busy_generate, timeText(vm.genElapsedSec)) to vm.genProgress
+                                vm.cmpBusy -> stringResource(R.string.busy_compose, timeText(vm.cmpElapsedSec)) to vm.cmpProgress
                                 vm.midiBusy -> stringResource(R.string.busy_midi, (vm.midiProgress * 100).toInt()) to vm.midiProgress
                                 vm.stemsBusy -> {
                                     val d = vm.stemsDone
@@ -175,18 +176,19 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                             if (prog != null) LinearProgressIndicator({ prog }, Modifier.fillMaxWidth()) else LinearProgressIndicator(Modifier.fillMaxWidth())
                             OutlinedButton({ vm.cancelJob() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel), maxLines = 1) }
                         } else {
-                            val label = when (kind) { ToolKind.MIDI -> R.string.convert_midi; ToolKind.STEMS -> R.string.separate; ToolKind.GENERATE -> R.string.generate; else -> R.string.analyze }
+                            val label = when (kind) { ToolKind.MIDI -> R.string.convert_midi; ToolKind.STEMS -> R.string.separate; ToolKind.GENERATE -> R.string.generate; ToolKind.COMPOSE -> R.string.compose; else -> R.string.analyze }
                             Button(
                                 {
                                     when (kind) {
                                         ToolKind.MIDI -> if (vm.notes.isNotEmpty() && vm.midiDirty) confirmReplace = true else startMidi()
                                         ToolKind.STEMS -> stemsWarn = true
                                         ToolKind.GENERATE -> requireModel(Catalog.GENERATE) { vm.runGenerate() }
+                                        ToolKind.COMPOSE -> requireModel(Catalog.COMPOSE) { vm.runCompose() }
                                         else -> vm.runAnalyze(major, minor)
                                     }
                                 },
                                 Modifier.fillMaxWidth(),
-                                enabled = if (kind == ToolKind.GENERATE) vm.genPrompt.isNotBlank() && !vm.exporting else hasAudio && !vm.loading && !vm.recording && vm.countdown == 0 && !vm.exporting,
+                                enabled = if (kind == ToolKind.COMPOSE) !vm.exporting else if (kind == ToolKind.GENERATE) vm.genPrompt.isNotBlank() && !vm.exporting else hasAudio && !vm.loading && !vm.recording && vm.countdown == 0 && !vm.exporting,
                             ) { Text(stringResource(label), maxLines = 1) }
                         }
                     }
@@ -197,15 +199,16 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).hintedScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(stringResource(toolTitle(kind)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                if (kind == ToolKind.MIDI || kind == ToolKind.GENERATE) Text(stringResource(R.string.experimental), Modifier.padding(start = 8.dp, bottom = 3.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (kind == ToolKind.MIDI || kind == ToolKind.GENERATE || kind == ToolKind.COMPOSE) Text(stringResource(R.string.experimental), Modifier.padding(start = 8.dp, bottom = 3.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (kind == ToolKind.GENERATE) GenerateCard(vm) else SourceCard(vm, { picker.launch("audio/*") }, startRecord, { vm.stopRecording() }, { saveReq = SaveReq.Audio })
+            if (kind == ToolKind.COMPOSE) ComposeCard(vm) else if (kind == ToolKind.GENERATE) GenerateCard(vm) else SourceCard(vm, { picker.launch("audio/*") }, startRecord, { vm.stopRecording() }, { saveReq = SaveReq.Audio })
             if (vm.exporting) {
                 LinearProgressIndicator({ vm.exportProgress }, Modifier.fillMaxWidth())
                 Text(stringResource(R.string.exporting), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (kind == ToolKind.COMPOSE) MidiPanel(vm, zoom, { zoom = it }, resultMod, detect = false) { saveReq = SaveReq.Midi }
             val capturing = vm.countdown > 0 || vm.recording    // mientras se cuenta o se graba, solo se ve la grabación
-            if (hasAudio && !capturing && (kind != ToolKind.GENERATE || vm.audioIsGenerated)) {
+            if (kind != ToolKind.COMPOSE && hasAudio && !capturing && (kind != ToolKind.GENERATE || vm.audioIsGenerated)) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Column(Modifier.padding(12.dp)) { WavePlayer(vm) }
                 }
@@ -221,6 +224,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                     ToolKind.MIDI -> MidiPanel(vm, zoom, { zoom = it }, resultMod) { saveReq = SaveReq.Midi }
                     ToolKind.STEMS -> StemsPanel(vm, resultMod) { saveReq = it }
                     ToolKind.ANALYZE -> AnalyzePanel(vm, resultMod)
+                    ToolKind.COMPOSE -> Unit
                     ToolKind.GENERATE -> Column(resultMod.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.gen_ai_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         vm.genLastSeed?.let { sd ->
@@ -373,10 +377,10 @@ private fun SourceCard(vm: ToolsViewModel, onOpen: () -> Unit, onRecord: () -> U
 }
 
 @Composable
-private fun MidiPanel(vm: ToolsViewModel, zoom: Float, onZoom: (Float) -> Unit, resultMod: Modifier, onSave: () -> Unit) {
-    DetectionCard(vm)
+private fun MidiPanel(vm: ToolsViewModel, zoom: Float, onZoom: (Float) -> Unit, resultMod: Modifier, detect: Boolean = true, onSave: () -> Unit) {
+    if (detect) DetectionCard(vm)
     if (vm.notes.isEmpty()) {
-        Text(stringResource(R.string.midi_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (detect) Text(stringResource(R.string.midi_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     val sel = vm.notes.getOrNull(vm.selected)
@@ -545,6 +549,39 @@ private fun DetectionCard(vm: ToolsViewModel) {
             if (!dettato) LabeledSlider(stringResource(R.string.midi_minlen), p.minLenMs, 50f..400f, "${p.minLenMs.toInt()} ms", { vm.applyMidiParams() }) { vm.changeMidiParams(p.copy(minLenMs = it)) }
             if (!p.melody && !dettato) SwitchRow(R.string.midi_ghosts, R.string.midi_ghosts_hint, p.dropGhosts) { vm.changeMidiParams(p.copy(dropGhosts = it)); vm.applyMidiParams() }
             Text(stringResource(R.string.midi_settings_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private val CMP_PRESETS = listOf(R.string.cmp_p_piano, R.string.cmp_p_pianobass, R.string.cmp_p_guitar, R.string.cmp_p_strings, R.string.cmp_p_organ, R.string.cmp_p_synth, R.string.cmp_p_any)
+
+@Composable
+private fun ComposeCard(vm: ToolsViewModel) {
+    val ctx = LocalContext.current
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.cmp_instruments), style = MaterialTheme.typography.labelLarge)
+            ChipFlow {
+                CMP_PRESETS.forEachIndexed { i, r -> FilterChip(vm.cmpPreset == i, { vm.changeCmpPreset(i) }, { Text(stringResource(r), maxLines = 1) }, enabled = !vm.cmpBusy) }
+            }
+            LabeledSlider(stringResource(R.string.gen_duration), vm.cmpSeconds.toFloat(), 10f..60f, "${vm.cmpSeconds} s") { vm.changeCmpSeconds(Math.round(it)) }
+            LabeledSlider(stringResource(R.string.cmp_creativity), vm.cmpTopP, 0.8f..1f, "${(vm.cmpTopP * 100).toInt()} %") { vm.changeCmpTopP(it) }
+            OutlinedTextField(
+                vm.cmpSeed, { vm.changeCmpSeed(it) }, Modifier.fillMaxWidth(), enabled = !vm.cmpBusy, singleLine = true,
+                label = { Text(stringResource(R.string.gen_seed)) }, placeholder = { Text(stringResource(R.string.gen_seed_random)) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+            )
+            vm.cmpLastSeed?.let { sd ->
+                Text(
+                    stringResource(R.string.gen_seed_used, sd.toString(), timeText(vm.cmpLastSeconds)),
+                    Modifier.clickable {
+                        ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("seed", sd.toString()))
+                        vm.seedCopied()
+                    },
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Text(stringResource(R.string.cmp_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

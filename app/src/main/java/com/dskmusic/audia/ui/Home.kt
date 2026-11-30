@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Piano
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
@@ -57,16 +58,16 @@ fun HomeScreen(vm: ToolsViewModel, nav: Nav) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             Column(
                 Modifier.fillMaxWidth().heightIn(min = maxHeight).verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 52.dp, bottom = 12.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly,
             ) {
                 AppLogo(72.dp)
                 AppTitle(38.sp)
-                Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ToolCard(Icons.Default.GraphicEq, R.string.tool_stems, R.string.tool_stems_d) { open(ToolKind.STEMS) }
                     ToolCard(Icons.Default.Speed, R.string.tool_analyze, R.string.tool_analyze_d) { open(ToolKind.ANALYZE) }
                     ToolCard(Icons.Default.AutoAwesome, R.string.tool_generate, R.string.tool_generate_d, experimental = true) { open(ToolKind.GENERATE) }
+                    ToolCard(Icons.Default.MusicNote, R.string.tool_compose, R.string.tool_compose_d, experimental = true) { open(ToolKind.COMPOSE) }
                     ToolCard(Icons.Default.Piano, R.string.tool_midi, R.string.tool_midi_d, experimental = true) { open(ToolKind.MIDI) }
                 }
                 OutlinedButton({ nav.push(Screen.Models) }, Modifier.fillMaxWidth()) {

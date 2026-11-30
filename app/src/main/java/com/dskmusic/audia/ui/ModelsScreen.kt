@@ -39,6 +39,7 @@ fun groupTitle(g: String) = when (g) {
     Catalog.MIDI -> R.string.group_midi
     Catalog.KARAOKE -> R.string.group_karaoke
     Catalog.GENERATE -> R.string.group_generate
+    Catalog.COMPOSE -> R.string.group_compose
     else -> R.string.group_stems
 }
 

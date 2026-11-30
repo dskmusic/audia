@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Audia by DSK</string>
-    <string name="tagline">AI music tools that run on your device: audio to MIDI, stem separation and more.</string>
     <string name="made_with">Made with ❤️ by</string>
 
     <!-- Generic -->
@@ -255,4 +254,20 @@
     <string name="rec_get_ready">Recording starts in…</string>
     <string name="rec_label">REC</string>
     <string name="rec_tip">Get close to the sound and keep the room quiet. Recording starts when the counter ends.</string>
+    <string name="tool_compose">Compose MIDI</string>
+    <string name="tool_compose_d">Create music as MIDI notes with AI.</string>
+    <string name="group_compose">Compose MIDI (AI)</string>
+    <string name="compose">Compose</string>
+    <string name="busy_compose">Composing… %1$s</string>
+    <string name="compose_done">Composition ready (%1$d notes)</string>
+    <string name="cmp_instruments">Instruments</string>
+    <string name="cmp_creativity">Creativity</string>
+    <string name="cmp_p_piano">Piano</string>
+    <string name="cmp_p_pianobass">Piano + bass</string>
+    <string name="cmp_p_guitar">Guitar + bass</string>
+    <string name="cmp_p_strings">Strings</string>
+    <string name="cmp_p_organ">Organ + bass</string>
+    <string name="cmp_p_synth">Synths</string>
+    <string name="cmp_p_any">Anything</string>
+    <string name="cmp_note">The AI composes from scratch: every seed gives a different piece, so try several and keep the one you like. It creates up to about 340 notes. Edit it in the piano roll and save it as .mid.</string>
 </resources>
