@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Column
@@ -146,9 +147,12 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
         if (mm.selected(Catalog.MIDI)?.id == "dettato") { midiWarn = true } else { requireModel(Catalog.MIDI) { vm.runMidi() } }
     }
     val hasAudio = vm.audio != null
+    // Mientras corre un trabajo largo: la pantalla no se apaga (se evita que el sistema duerma la CPU) y el título no se anima (menos calor).
+    val view = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(vm.busy) { view.keepScreenOn = vm.busy; onDispose { view.keepScreenOn = false } }
 
     Scaffold(
-        topBar = { TopAppBar(title = { AppTitle(26.sp, showBy = false) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = { TopAppBar(title = { AppTitle(26.sp, animate = !vm.busy, showBy = false) }, navigationIcon = { BackButton(onBack) }) },
         bottomBar = {
             if (kind != ToolKind.PLAYER) {
                 Surface(tonalElevation = 3.dp) {
@@ -526,7 +530,6 @@ private fun DetectionCard(vm: ToolsViewModel) {
 
 private val GEN_EXAMPLES = listOf(
     "Lo-fi hip hop beat, mellow keys, 85 BPM",
-    "Uplifting house music with bright synths and drums, 120 BPM",
     "Warm ambient pad with soft piano",
     "Tight funk drum loop, 100 BPM",
 )
