@@ -228,7 +228,7 @@ fun AppTitle(fontSize: TextUnit, modifier: Modifier = Modifier, animate: Boolean
         )
         if (showBy) Text(
             "by DSK", Modifier.padding(start = 6.dp, bottom = (fontSize.value * 0.12f).dp),
-            style = TextStyle(brush = brush, fontSize = fontSize * 0.42f, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic, fontFamily = FontFamily.SansSerif),
+            style = TextStyle(brush = brush, fontSize = fontSize * 0.34f, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic, fontFamily = FontFamily.SansSerif),
         )
     }
 }

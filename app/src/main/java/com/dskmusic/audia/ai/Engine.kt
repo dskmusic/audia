@@ -149,6 +149,15 @@ object Generate {
     const val RTF = 3.2f
     const val LOAD_SEC = 6f
 
+    /**
+     * Texto que se añade a la descripción en modo loop para que el modelo haga un bucle (sin intro, final ni fundidos, con groove y
+     * energía constantes) y respete el tempo. El empalme final lo remata LoopFit con un crossfade.
+     */
+    fun loopPrompt(p: String, bpm: Int): String {
+        val base = if (p.contains("bpm", ignoreCase = true)) p else "$p, $bpm BPM"
+        return "$base, seamless loop, steady groove, constant energy, no intro, no outro, no fade in, no fade out"
+    }
+
     suspend fun run(ctx: Context, modelPath: String, prompt: String, seconds: Int, steps: Int, seed: Long?, out: File): Int {
         out.delete()
         val args = ArrayList(

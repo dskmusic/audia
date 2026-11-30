@@ -153,7 +153,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
     DisposableEffect(vm.busy) { view.keepScreenOn = vm.busy; onDispose { view.keepScreenOn = false } }
 
     Scaffold(
-        topBar = { TopAppBar(title = { AppTitle(26.sp, animate = !vm.busy, showBy = false) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = { TopAppBar(title = { AppTitle(26.sp, animate = !vm.busy) }, navigationIcon = { BackButton(onBack) }) },
         bottomBar = {
             if (kind != ToolKind.PLAYER) {
                 Surface(tonalElevation = 3.dp) {

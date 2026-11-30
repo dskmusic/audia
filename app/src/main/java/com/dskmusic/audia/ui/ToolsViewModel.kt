@@ -659,7 +659,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         val seconds = if (loop) Math.ceil(LoopFit.barsSeconds(bars, bpm) * 1.25 + 1.0).toInt().coerceIn(Generate.MIN_SEC, Generate.MAX_SEC) else genSeconds
         val steps = genSteps
         val seed: Long = genSeed.toLongOrNull() ?: kotlin.random.Random.nextLong(1L, 999_999_999L)
-        val prompt = if (loop && !prompt0.contains("bpm", ignoreCase = true)) "$prompt0, $bpm BPM" else prompt0
+        val prompt = if (loop) Generate.loopPrompt(prompt0, bpm) else prompt0
         warnIfPowerSave()
         stopAllPlayback()
         genJob?.cancel()
