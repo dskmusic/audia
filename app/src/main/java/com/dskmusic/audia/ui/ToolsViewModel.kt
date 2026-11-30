@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -129,6 +131,10 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var recSeconds by mutableFloatStateOf(0f)
         private set
+    /** Cuenta atrás antes de grabar (3, 2, 1; 0 = no hay). */
+    var countdown by mutableIntStateOf(0)
+        private set
+    private var countJob: Job? = null
 
     // ---- MIDI ----
     val notes = mutableStateListOf<Note>()
@@ -300,6 +306,26 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
     fun stopAllPlayback() { player?.pause(); midiPlayer?.pause(); stemPlayer?.pause() }
 
     // =============== Grabación ===============
+    /** Pide grabar: con la cuenta atrás activada (Ajustes) suenan 3 pitidos y uno final, y entonces empieza la grabación. */
+    fun requestRecording() {
+        if (recording || countdown > 0) return
+        if (!AudiaApp.prefs.recordCountdown) { startRecording(); return }
+        stopAllPlayback()
+        countJob?.cancel()
+        countJob = viewModelScope.launch {
+            val tg = try { ToneGenerator(AudioManager.STREAM_MUSIC, 100) } catch (_: Exception) { null }
+            try {
+                for (n in 3 downTo 1) { countdown = n; tg?.startTone(ToneGenerator.TONE_PROP_BEEP, 180); delay(1000) }
+                tg?.startTone(ToneGenerator.TONE_PROP_BEEP2, 350)   // pitido final: "ya"
+                countdown = 0
+                delay(500)                                          // que acabe el pitido antes de grabar, para que no entre en la grabación
+                startRecording()
+            } finally { countdown = 0; tg?.release() }
+        }
+    }
+
+    fun cancelCountdown() { countJob?.cancel(); countdown = 0 }
+
     fun startRecording(): Boolean {
         val r = Recorder()
         if (!r.start()) { say(R.string.err_record, ok = false); return false }

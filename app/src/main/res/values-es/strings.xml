@@ -250,4 +250,7 @@
     <string name="seed_copied">Semilla copiada</string>
     <string name="vibrate_done">Vibrar al terminar un trabajo largo</string>
     <string name="vibrate_done_hint">Vibra también con el móvil en silencio (usa el canal de alarmas). Solo en tareas que tardan 8 segundos o más.</string>
+    <string name="rec_countdown_setting">Cuenta atrás antes de grabar</string>
+    <string name="rec_countdown_hint">Tres pitidos (con el volumen multimedia) y uno final, para que te prepares. La grabación empieza justo después.</string>
+    <string name="rec_get_ready">La grabación empieza en…</string>
 </resources>

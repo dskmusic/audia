@@ -250,4 +250,7 @@
     <string name="seed_copied">Seed copied</string>
     <string name="vibrate_done">Vibrate when a long task finishes</string>
     <string name="vibrate_done_hint">Also vibrates in silent mode (it uses the alarm channel). Only for tasks that take 8 seconds or more.</string>
+    <string name="rec_countdown_setting">Countdown before recording</string>
+    <string name="rec_countdown_hint">Three beeps (at the media volume) and a final one, so you can get ready. Recording starts right after.</string>
+    <string name="rec_get_ready">Recording starts in…</string>
 </resources>

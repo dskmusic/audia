@@ -17,6 +17,7 @@ class Prefs(ctx: Context) {
     private val _hintScroll = mutableStateOf(sp.getBoolean("hintScroll", true))
     private val _accel = mutableStateOf(sp.getBoolean("accel2", false))
     private val _vibrate = mutableStateOf(sp.getBoolean("vibrateDone", true))
+    private val _countdown = mutableStateOf(sp.getBoolean("recordCountdown", true))
     private val _exportFormat = mutableIntStateOf(sp.getInt("exportFormat", 0))   // 0 WAV, 1 M4A (AAC)
     private val _exportQuality = mutableIntStateOf(sp.getInt("exportQuality", 192)) // kbps (solo M4A)
     private val _recents = mutableStateOf(sp.getString("recents", "")!!.split(',').mapNotNull { it.toLongOrNull()?.toInt() })
@@ -39,6 +40,8 @@ class Prefs(ctx: Context) {
     var hintScroll: Boolean get() = _hintScroll.value; set(v) { _hintScroll.value = v; sp.edit().putBoolean("hintScroll", v).apply() }
     /** Vibrar al terminar un trabajo largo (también con el móvil en silencio: se usa el canal de alarmas). */
     var vibrateDone: Boolean get() = _vibrate.value; set(v) { _vibrate.value = v; sp.edit().putBoolean("vibrateDone", v).apply() }
+    /** Cuenta atrás 3-2-1 con pitidos antes de empezar a grabar. */
+    var recordCountdown: Boolean get() = _countdown.value; set(v) { _countdown.value = v; sp.edit().putBoolean("recordCountdown", v).apply() }
     val recents: List<Int> get() = _recents.value
 
     fun addRecent(c: Int) {

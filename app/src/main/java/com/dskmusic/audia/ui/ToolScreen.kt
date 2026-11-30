@@ -117,7 +117,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
     val ctx = LocalContext.current
     val mm = AudiaApp.models
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> if (uri != null) vm.load(uri) }
-    val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) vm.startRecording() else vm.permissionDenied() }
+    val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) vm.requestRecording() else vm.permissionDenied() }
     var micWhy by remember { mutableStateOf(false) }
     var need by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var saveReq by remember { mutableStateOf<SaveReq?>(null) }
@@ -141,7 +141,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
         if (def != null && mm.isReady(def.id)) { action() } else { need = group to action }
     }
     val startRecord: () -> Unit = {
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { vm.startRecording() } else { micWhy = true }
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { vm.requestRecording() } else { micWhy = true }
     }
     // Audio a MIDI: con Dettato (lento) se avisa antes; con Basic Pitch se ejecuta directamente.
     val startMidi: () -> Unit = {
@@ -326,6 +326,11 @@ private fun SourceCard(vm: ToolsViewModel, onOpen: () -> Unit, onRecord: () -> U
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val a = vm.audio
             when {
+                vm.countdown > 0 -> {
+                    Text(stringResource(R.string.rec_get_ready), style = MaterialTheme.typography.titleMedium)
+                    Text("${vm.countdown}", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                    OutlinedButton({ vm.cancelCountdown() }) { Text(stringResource(R.string.cancel), maxLines = 1) }
+                }
                 vm.recording -> {
                     Text(stringResource(R.string.recording, timeText(vm.recSeconds)), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
                     Button(onStopRecord, Modifier.fillMaxWidth()) { Icon(Icons.Default.Stop, null); Text(stringResource(R.string.stop_recording), Modifier.padding(start = 8.dp), maxLines = 1) }
