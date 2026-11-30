@@ -239,4 +239,5 @@
     <string name="midi_slow_body">This audio lasts %1$s. Dettato can take about %2$d to %3$d minutes on a phone (estimated) and needs a lot of memory. Keep the screen on. You can cancel at any time.</string>
     <string name="help_generate_t">Generate loops (experimental)</string>
     <string name="help_generate_b">Type a description (English works best) and the AI creates a loop or sample of 5 to 15 seconds on your device. It needs a large model (about 1.7 GB, Stable Audio 3 Small) and a recent phone with plenty of free memory: it takes about 3 times the audio length. The result is labeled as AI-generated; save it as WAV or M4A, or use it in the other tools. Powered by Stability AI.</string>
+    <string name="warn_power_save">Battery saver is on: the phone runs the AI much slower. Charge it or turn it off.</string>
 </resources>

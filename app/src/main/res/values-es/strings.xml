@@ -239,4 +239,5 @@
     <string name="midi_slow_body">Este audio dura %1$s. Dettato puede tardar entre %2$d y %3$d minutos en un móvil (estimado) y necesita mucha memoria. Mantén la pantalla encendida. Puedes cancelar cuando quieras.</string>
     <string name="help_generate_t">Generar loops (experimental)</string>
     <string name="help_generate_b">Escribe una descripción (en inglés funciona mejor) y la IA crea un loop o sample de 5 a 15 segundos en tu dispositivo. Necesita un modelo grande (unos 1,7 GB, Stable Audio 3 Small) y un móvil reciente con bastante memoria libre: tarda unas 3 veces la duración del audio. El resultado queda etiquetado como generado con IA; guárdalo en WAV o M4A, o úsalo en las otras herramientas. Powered by Stability AI.</string>
+    <string name="warn_power_save">El ahorro de batería está activado: el móvil ejecuta la IA mucho más lento. Cárgalo o desactívalo.</string>
 </resources>

@@ -3,6 +3,7 @@ package com.dskmusic.audia.ui
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import android.os.PowerManager
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.annotation.StringRes
@@ -67,6 +68,11 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Avisos ----
     var notice by mutableStateOf<Notice?>(null)
         private set
+    /** Con el ahorro de batería el sistema limita la CPU (medido: núcleos a ~55 % de su frecuencia) y la IA va mucho más lenta. */
+    private fun warnIfPowerSave() {
+        if (ctx.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true) say(R.string.warn_power_save, ok = false)
+    }
+
     private fun say(@StringRes res: Int, vararg args: Any, ok: Boolean = true, toast: Boolean = false) { notice = Notice(res, args.toList(), ok, toast) }
 
     // ---- Audio de origen ----
@@ -333,6 +339,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
                 val res: List<Note>
                 if (def.id == "dettato") {
                     if (!Engine.available(ctx)) throw EngineMissing()
+                    warnIfPowerSave()
                     post = null
                     // Dettato no da progreso: se estima por tiempo (≈ RTF × duración del audio).
                     val ticker = launch {
@@ -494,6 +501,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         val karaoke = stemMode == 1
         val def = AudiaApp.models.selected(if (karaoke) Catalog.KARAOKE else Catalog.STEMS) ?: return
         val path = AudiaApp.models.path(def)
+        warnIfPowerSave()
         stopAllPlayback()
         stemsReady = false; stemMix?.close(); stemMix = null; stemPlayer?.release(); stemPlayer = null; stemPeaks = emptyList()
         stemsJob?.cancel()
@@ -626,6 +634,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         val seconds = genSeconds
         val steps = genSteps
         val seed = genSeed.toLongOrNull()
+        warnIfPowerSave()
         stopAllPlayback()
         genJob?.cancel()
         genJob = viewModelScope.launch {
