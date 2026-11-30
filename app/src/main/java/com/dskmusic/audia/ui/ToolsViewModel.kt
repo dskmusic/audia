@@ -26,7 +26,6 @@ import com.dskmusic.audia.ai.BasicPitch
 import com.dskmusic.audia.ai.Catalog
 import com.dskmusic.audia.ai.Dettato
 import com.dskmusic.audia.ai.Engine
-import com.dskmusic.audia.ai.Composer
 import com.dskmusic.audia.ai.Generate
 import com.dskmusic.audia.ai.Mdx
 import com.dskmusic.audia.ai.Ort
@@ -63,7 +62,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-enum class ToolKind { PLAYER, MIDI, STEMS, ANALYZE, GENERATE, COMPOSE }
+enum class ToolKind { PLAYER, MIDI, STEMS, ANALYZE, GENERATE }
 
 /** Aviso centrado y breve. [toast] = además un Toast del sistema (resultado de guardar). */
 data class Notice(@StringRes val res: Int, val args: List<Any> = emptyList(), val ok: Boolean = true, val toast: Boolean = false, val id: Long = System.nanoTime())
@@ -757,62 +756,8 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // =============== Componer (MIDI con IA) ===============
-    var cmpPreset by mutableIntStateOf(1)
-        private set
-    var cmpSeconds by mutableIntStateOf(30)
-        private set
-    var cmpTopP by mutableFloatStateOf(0.95f)
-        private set
-    var cmpSeed by mutableStateOf("")
-        private set
-    var cmpLastSeed by mutableStateOf<Long?>(null)
-        private set
-    var cmpLastSeconds by mutableFloatStateOf(0f)
-        private set
-    var cmpBusy by mutableStateOf(false)
-        private set
-    var cmpProgress by mutableFloatStateOf(0f)
-        private set
-    var cmpElapsedSec by mutableFloatStateOf(0f)
-        private set
-    private var cmpJob: Job? = null
-
-    fun changeCmpPreset(i: Int) { cmpPreset = i }
-    fun changeCmpSeconds(v: Int) { cmpSeconds = v.coerceIn(Composer.MIN_SEC, Composer.MAX_SEC) }
-    fun changeCmpTopP(v: Float) { cmpTopP = v.coerceIn(0.8f, 1f) }
-    fun changeCmpSeed(v: String) { cmpSeed = v.filter { it.isDigit() }.take(9) }
-
-    fun runCompose() {
-        val def = AudiaApp.models.selected(Catalog.COMPOSE) ?: return
-        val path = AudiaApp.models.path(def)
-        val seed: Long = cmpSeed.toLongOrNull() ?: kotlin.random.Random.nextLong(1L, 999_999_999L)
-        val preset = cmpPreset; val secs = cmpSeconds; val topP = cmpTopP
-        warnIfPowerSave()
-        stopAllPlayback()
-        midiJob?.cancel()
-        cmpJob?.cancel()
-        cmpJob = viewModelScope.launch {
-            cmpBusy = true; cmpProgress = 0f; cmpElapsedSec = 0f; Ort.keepAlive = true
-            val t0 = System.nanoTime()
-            val ticker = launch { while (true) { delay(500); cmpElapsedSec = (System.nanoTime() - t0) / 1e9f } }
-            try {
-                val res = withContext(Dispatchers.Default) { Composer.compose(path, preset, secs, topP, seed) { cmpProgress = it } }
-                notes.clear(); notes.addAll(res); undoStack.clear(); canUndo = false; selected = -1
-                post = null; rawMidi = null; synthStale = true; midiDirty = res.isNotEmpty()
-                midiPlayer?.release(); midiPlayer = null; midiPosSec = 0f
-                cmpLastSeed = seed; cmpLastSeconds = (System.nanoTime() - t0) / 1e9f
-                if (res.isEmpty()) say(R.string.err_no_notes, ok = false) else { say(R.string.compose_done, res.size); resultTick++; buzz(t0) }
-            } catch (e: CancellationException) { throw e
-            } catch (e: OutOfMemoryError) { Log.e("Audia", "compose OOM", e); say(R.string.err_memory, ok = false)
-            } catch (e: Throwable) { Log.e("Audia", "compose", e); say(R.string.err_ai, ok = false)
-            } finally { ticker.cancel(); cmpBusy = false; Ort.keepAlive = false; Ort.releaseMain() }
-        }
-    }
-
     // =============== Cancelar ===============
     fun cancelJob() {
-        if (cmpBusy) { cmpJob?.cancel(); Ort.cancelActive() }
         if (midiBusy) { midiJob?.cancel(); Ort.cancelActive() }
         if (stemsBusy) { stemsJob?.cancel(); Ort.cancelActive() }
         if (analyzing) analyzeJob?.cancel()
@@ -820,7 +765,7 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         if (loading) loadJob?.cancel()
     }
 
-    val busy: Boolean get() = midiBusy || stemsBusy || analyzing || genBusy || cmpBusy
+    val busy: Boolean get() = midiBusy || stemsBusy || analyzing || genBusy
 
     override fun onCleared() {
         releasePlayers()

@@ -122,21 +122,6 @@
       ]
     },
     {
-      "id": "amtsmall",
-      "group": "compose",
-      "tier": "balanced",
-      "name": "Anticipatory Music Transformer",
-      "license": "Apache-2.0",
-      "files": [
-        {
-          "name": "audia_composer_small_fp16.onnx",
-          "size": 341064739,
-          "sha256": "b540fa1ee35c17daae7772750cd63ef8a2ddb9a7389a1a078108081ee8e2b99e",
-          "url": "https://github.com/dskmusic/audia/releases/download/composer-model-v1/audia_composer_small_fp16.onnx"
-        }
-      ]
-    },
-    {
       "id": "sa3small",
       "group": "generate",
       "tier": "quality",

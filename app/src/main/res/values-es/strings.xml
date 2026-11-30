@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Audia by DSK</string>
+    <string name="tagline">Herramientas de música con IA que se ejecutan en tu dispositivo: audio a MIDI, separación de pistas y más.</string>
     <string name="made_with">Hecho con ❤️ por</string>
 
     <!-- Genérico -->
@@ -254,20 +255,4 @@
     <string name="rec_get_ready">La grabación empieza en…</string>
     <string name="rec_label">REC</string>
     <string name="rec_tip">Acércate al sonido y procura que haya silencio. La grabación empieza al terminar la cuenta.</string>
-    <string name="tool_compose">Componer MIDI</string>
-    <string name="tool_compose_d">Crea música en notas MIDI con IA.</string>
-    <string name="group_compose">Componer MIDI (IA)</string>
-    <string name="compose">Componer</string>
-    <string name="busy_compose">Componiendo… %1$s</string>
-    <string name="compose_done">Composición lista (%1$d notas)</string>
-    <string name="cmp_instruments">Instrumentos</string>
-    <string name="cmp_creativity">Creatividad</string>
-    <string name="cmp_p_piano">Piano</string>
-    <string name="cmp_p_pianobass">Piano + bajo</string>
-    <string name="cmp_p_guitar">Guitarra + bajo</string>
-    <string name="cmp_p_strings">Cuerdas</string>
-    <string name="cmp_p_organ">Órgano + bajo</string>
-    <string name="cmp_p_synth">Sintetizadores</string>
-    <string name="cmp_p_any">Cualquiera</string>
-    <string name="cmp_note">La IA compone desde cero: cada semilla da una pieza distinta, así que prueba varias y quédate con la que te guste. Crea hasta unas 340 notas. Edítala en el piano roll y guárdala como .mid.</string>
 </resources>
