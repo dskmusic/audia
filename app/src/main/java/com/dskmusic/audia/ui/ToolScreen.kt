@@ -50,6 +50,7 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -104,7 +105,10 @@ private fun mdxHint(id: String) = when (id) {
     else -> R.string.hint_mdxinsthq3
 }
 
-fun toolTitle(k: ToolKind) = when (k) { ToolKind.PLAYER -> R.string.my_audio; ToolKind.MIDI -> R.string.tool_midi; ToolKind.STEMS -> R.string.tool_stems; ToolKind.ANALYZE -> R.string.tool_analyze }
+fun toolTitle(k: ToolKind) = when (k) {
+    ToolKind.PLAYER -> R.string.my_audio; ToolKind.MIDI -> R.string.tool_midi; ToolKind.STEMS -> R.string.tool_stems
+    ToolKind.ANALYZE -> R.string.tool_analyze; ToolKind.GENERATE -> R.string.tool_generate
+}
 
 @Composable
 fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit) {
@@ -116,6 +120,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
     var need by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var saveReq by remember { mutableStateOf<SaveReq?>(null) }
     var confirmReplace by remember { mutableStateOf(false) }
+    var midiWarn by remember { mutableStateOf(false) }
     var stemsWarn by remember { mutableStateOf(false) }
     var zoom by remember { mutableFloatStateOf(90f) }
     // Al terminar un trabajo, la pantalla se desplaza sola hasta el resultado.
@@ -136,6 +141,10 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
     val startRecord: () -> Unit = {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { vm.startRecording() } else { micWhy = true }
     }
+    // Audio a MIDI: con Dettato (lento) se avisa antes; con Basic Pitch se ejecuta directamente.
+    val startMidi: () -> Unit = {
+        if (mm.selected(Catalog.MIDI)?.id == "dettato") { midiWarn = true } else { requireModel(Catalog.MIDI) { vm.runMidi() } }
+    }
     val hasAudio = vm.audio != null
 
     Scaffold(
@@ -147,6 +156,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                         val busy = vm.busy
                         if (busy) {
                             val (text, prog) = when {
+                                vm.genBusy -> stringResource(R.string.busy_generate, timeText(vm.genElapsedSec)) to vm.genProgress
                                 vm.midiBusy -> stringResource(R.string.busy_midi, (vm.midiProgress * 100).toInt()) to vm.midiProgress
                                 vm.stemsBusy -> {
                                     val d = vm.stemsDone
@@ -160,16 +170,18 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                             if (prog != null) LinearProgressIndicator({ prog }, Modifier.fillMaxWidth()) else LinearProgressIndicator(Modifier.fillMaxWidth())
                             OutlinedButton({ vm.cancelJob() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel), maxLines = 1) }
                         } else {
-                            val label = when (kind) { ToolKind.MIDI -> R.string.convert_midi; ToolKind.STEMS -> R.string.separate; else -> R.string.analyze }
+                            val label = when (kind) { ToolKind.MIDI -> R.string.convert_midi; ToolKind.STEMS -> R.string.separate; ToolKind.GENERATE -> R.string.generate; else -> R.string.analyze }
                             Button(
                                 {
                                     when (kind) {
-                                        ToolKind.MIDI -> if (vm.notes.isNotEmpty() && vm.midiDirty) confirmReplace = true else requireModel(Catalog.MIDI) { vm.runMidi() }
+                                        ToolKind.MIDI -> if (vm.notes.isNotEmpty() && vm.midiDirty) confirmReplace = true else startMidi()
                                         ToolKind.STEMS -> stemsWarn = true
+                                        ToolKind.GENERATE -> requireModel(Catalog.GENERATE) { vm.runGenerate() }
                                         else -> vm.runAnalyze(major, minor)
                                     }
                                 },
-                                Modifier.fillMaxWidth(), enabled = hasAudio && !vm.loading && !vm.recording && !vm.exporting,
+                                Modifier.fillMaxWidth(),
+                                enabled = if (kind == ToolKind.GENERATE) vm.genPrompt.isNotBlank() && !vm.exporting else hasAudio && !vm.loading && !vm.recording && !vm.exporting,
                             ) { Text(stringResource(label), maxLines = 1) }
                         }
                     }
@@ -180,14 +192,14 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).hintedScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(stringResource(toolTitle(kind)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                if (kind == ToolKind.MIDI) Text(stringResource(R.string.experimental), Modifier.padding(start = 8.dp, bottom = 3.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (kind == ToolKind.MIDI || kind == ToolKind.GENERATE) Text(stringResource(R.string.experimental), Modifier.padding(start = 8.dp, bottom = 3.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            SourceCard(vm, { picker.launch("audio/*") }, startRecord, { vm.stopRecording() }, { saveReq = SaveReq.Audio })
+            if (kind == ToolKind.GENERATE) GenerateCard(vm) else SourceCard(vm, { picker.launch("audio/*") }, startRecord, { vm.stopRecording() }, { saveReq = SaveReq.Audio })
             if (vm.exporting) {
                 LinearProgressIndicator({ vm.exportProgress }, Modifier.fillMaxWidth())
                 Text(stringResource(R.string.exporting), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (hasAudio) {
+            if (hasAudio && (kind != ToolKind.GENERATE || vm.audioIsGenerated)) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Column(Modifier.padding(12.dp)) { WavePlayer(vm) }
                 }
@@ -203,6 +215,16 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                     ToolKind.MIDI -> MidiPanel(vm, zoom, { zoom = it }, resultMod) { saveReq = SaveReq.Midi }
                     ToolKind.STEMS -> StemsPanel(vm, resultMod) { saveReq = it }
                     ToolKind.ANALYZE -> AnalyzePanel(vm, resultMod)
+                    ToolKind.GENERATE -> Column(resultMod.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.gen_ai_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Button({ saveReq = SaveReq.Audio }, enabled = !vm.exporting) { Icon(Icons.Default.Save, null); Text(stringResource(R.string.save), Modifier.padding(start = 8.dp), maxLines = 1) }
+                        Text(stringResource(R.string.use_in_tool), style = MaterialTheme.typography.labelLarge)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton({ nav.push(Screen.Tool(ToolKind.STEMS)) }) { Text(stringResource(R.string.tool_stems), maxLines = 1) }
+                            FilledTonalButton({ nav.push(Screen.Tool(ToolKind.ANALYZE)) }) { Text(stringResource(R.string.tool_analyze), maxLines = 1) }
+                            FilledTonalButton({ nav.push(Screen.Tool(ToolKind.MIDI)) }) { Text(stringResource(R.string.tool_midi), maxLines = 1) }
+                        }
+                    }
                 }
             }
             if (kind == ToolKind.MIDI) Text(stringResource(R.string.midi_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -225,9 +247,21 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
         onDismissRequest = { confirmReplace = false },
         title = { Text(stringResource(R.string.replace_title)) },
         text = { Text(stringResource(R.string.replace_body)) },
-        confirmButton = { Button({ confirmReplace = false; requireModel(Catalog.MIDI) { vm.runMidi() } }) { Text(stringResource(R.string.replace), maxLines = 1) } },
+        confirmButton = { Button({ confirmReplace = false; startMidi() }) { Text(stringResource(R.string.replace), maxLines = 1) } },
         dismissButton = { TextButton({ confirmReplace = false }) { Text(stringResource(R.string.cancel), maxLines = 1) } },
     )
+    if (midiWarn) {
+        val mins = vm.durationSec / 60f
+        val lo = maxOf(1, Math.round(mins * 5f))
+        val hi = maxOf(2, Math.round(mins * 10f))
+        AlertDialog(
+            onDismissRequest = { midiWarn = false },
+            title = { Text(stringResource(R.string.midi_slow_title)) },
+            text = { Text(stringResource(R.string.midi_slow_body, timeText(vm.durationSec), lo, hi)) },
+            confirmButton = { Button({ midiWarn = false; requireModel(Catalog.MIDI) { vm.runMidi() } }) { Text(stringResource(R.string.convert_midi), maxLines = 1) } },
+            dismissButton = { TextButton({ midiWarn = false }) { Text(stringResource(R.string.cancel), maxLines = 1) } },
+        )
+    }
     if (stemsWarn) {
         val mins = vm.durationSec / 60f
         // Medido en un Dimensity 9300: ~1,25 s de proceso por segundo de audio; se da un margen para móviles más lentos.
@@ -455,9 +489,19 @@ private fun AnalyzePanel(vm: ToolsViewModel, resultMod: Modifier) {
 @Composable
 private fun DetectionCard(vm: ToolsViewModel) {
     val p = vm.midiParams
+    val mm = AudiaApp.models
+    val engine = mm.selected(Catalog.MIDI)
+    val dettato = engine?.id == "dettato"
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.midi_settings), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.midi_engine), style = MaterialTheme.typography.labelLarge)
+            ChipFlow {
+                mm.variants(Catalog.MIDI).forEach { def ->
+                    FilterChip(engine?.id == def.id, { AudiaApp.prefs.setModel(Catalog.MIDI, def.id) }, { Text("${def.name} · ${sizeText(def.totalSize)}", maxLines = 1) }, enabled = !vm.midiBusy)
+                }
+            }
+            Text(stringResource(if (dettato) R.string.hint_dettato else R.string.hint_basicpitch), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (vm.stemsReady) {
                 Text(stringResource(R.string.midi_source), style = MaterialTheme.typography.labelLarge)
                 ChipFlow {
@@ -472,10 +516,41 @@ private fun DetectionCard(vm: ToolsViewModel) {
                 FilterChip(!p.melody, { vm.changeMidiParams(p.copy(melody = false)); vm.applyMidiParams() }, { Text(stringResource(R.string.mode_poly), maxLines = 1) })
                 FilterChip(p.melody, { vm.changeMidiParams(p.copy(melody = true)); vm.applyMidiParams() }, { Text(stringResource(R.string.mode_melody), maxLines = 1) })
             }
-            LabeledSlider(stringResource(R.string.midi_sensitivity), p.sensitivity, 0f..1f, "${(p.sensitivity * 100).toInt()} %", { vm.applyMidiParams() }) { vm.changeMidiParams(p.copy(sensitivity = it)) }
-            LabeledSlider(stringResource(R.string.midi_minlen), p.minLenMs, 50f..400f, "${p.minLenMs.toInt()} ms", { vm.applyMidiParams() }) { vm.changeMidiParams(p.copy(minLenMs = it)) }
-            if (!p.melody) SwitchRow(R.string.midi_ghosts, R.string.midi_ghosts_hint, p.dropGhosts) { vm.changeMidiParams(p.copy(dropGhosts = it)); vm.applyMidiParams() }
+            if (!dettato) LabeledSlider(stringResource(R.string.midi_sensitivity), p.sensitivity, 0f..1f, "${(p.sensitivity * 100).toInt()} %", { vm.applyMidiParams() }) { vm.changeMidiParams(p.copy(sensitivity = it)) }
+            if (!dettato) LabeledSlider(stringResource(R.string.midi_minlen), p.minLenMs, 50f..400f, "${p.minLenMs.toInt()} ms", { vm.applyMidiParams() }) { vm.changeMidiParams(p.copy(minLenMs = it)) }
+            if (!p.melody && !dettato) SwitchRow(R.string.midi_ghosts, R.string.midi_ghosts_hint, p.dropGhosts) { vm.changeMidiParams(p.copy(dropGhosts = it)); vm.applyMidiParams() }
             Text(stringResource(R.string.midi_settings_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private val GEN_EXAMPLES = listOf(
+    "Lo-fi hip hop beat, mellow keys, 85 BPM",
+    "Uplifting house music with bright synths and drums, 120 BPM",
+    "Warm ambient pad with soft piano",
+    "Tight funk drum loop, 100 BPM",
+)
+
+@Composable
+private fun GenerateCard(vm: ToolsViewModel) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                vm.genPrompt, { vm.changeGenPrompt(it) }, Modifier.fillMaxWidth(), enabled = !vm.genBusy,
+                label = { Text(stringResource(R.string.prompt_label)) }, minLines = 2, maxLines = 4,
+            )
+            Text(stringResource(R.string.prompt_examples), style = MaterialTheme.typography.labelLarge)
+            ChipFlow {
+                GEN_EXAMPLES.forEach { ex -> FilterChip(vm.genPrompt == ex, { vm.changeGenPrompt(ex) }, { Text(ex, maxLines = 1) }, enabled = !vm.genBusy) }
+            }
+            LabeledSlider(stringResource(R.string.gen_duration), vm.genSeconds.toFloat(), 5f..15f, "${vm.genSeconds} s") { vm.changeGenSeconds(Math.round(it)) }
+            LabeledSlider(stringResource(R.string.gen_steps), vm.genSteps.toFloat(), 4f..16f, "${vm.genSteps}") { vm.changeGenSteps(Math.round(it)) }
+            OutlinedTextField(
+                vm.genSeed, { vm.changeGenSeed(it) }, Modifier.fillMaxWidth(), enabled = !vm.genBusy, singleLine = true,
+                label = { Text(stringResource(R.string.gen_seed)) }, placeholder = { Text(stringResource(R.string.gen_seed_random)) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+            )
+            Text(stringResource(R.string.gen_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -36,7 +36,10 @@
       "tier": "light",
       "name": "MDX-Net 9482",
       "license": "UVR MDX-Net",
-      "mdx": { "dimF": 2048, "output": "vocals" },
+      "mdx": {
+        "dimF": 2048,
+        "output": "vocals"
+      },
       "files": [
         {
           "name": "UVR_MDXNET_9482.onnx",
@@ -52,7 +55,10 @@
       "tier": "light",
       "name": "MDX-Net KARA (coros)",
       "license": "UVR MDX-Net",
-      "mdx": { "dimF": 2048, "output": "vocals" },
+      "mdx": {
+        "dimF": 2048,
+        "output": "vocals"
+      },
       "files": [
         {
           "name": "UVR_MDXNET_KARA.onnx",
@@ -68,7 +74,10 @@
       "tier": "balanced",
       "name": "MDX-Net Inst Main",
       "license": "UVR MDX-Net",
-      "mdx": { "dimF": 2048, "output": "instrumental" },
+      "mdx": {
+        "dimF": 2048,
+        "output": "instrumental"
+      },
       "files": [
         {
           "name": "UVR-MDX-NET-Inst_Main.onnx",
@@ -84,13 +93,46 @@
       "tier": "quality",
       "name": "MDX-Net Inst HQ 3",
       "license": "UVR MDX-Net",
-      "mdx": { "dimF": 3072, "output": "instrumental" },
+      "mdx": {
+        "dimF": 3072,
+        "output": "instrumental"
+      },
       "files": [
         {
           "name": "UVR-MDX-NET-Inst_HQ_3.onnx",
           "size": 66759214,
           "sha256": "317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc",
           "url": "https://huggingface.co/Politrees/UVR_resources/resolve/929e057b81aa49bc2e6490bef8671f47b2c120f6/models/MDXNet/UVR-MDX-NET-Inst_HQ_3.onnx"
+        }
+      ]
+    },
+    {
+      "id": "dettato",
+      "group": "midi",
+      "tier": "quality",
+      "name": "Dettato (multi-instrument)",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "name": "dettato-f16.gguf",
+          "size": 75177344,
+          "sha256": "cf43934f7b55d8e09b0d65bd2a5a86d63d9849c0aeb7df8b07364a4e45fb36e5",
+          "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/260c7cdefe0c7508190235869deae079782dd5e4/Dettato-GGUF/dettato-f16.gguf"
+        }
+      ]
+    },
+    {
+      "id": "sa3small",
+      "group": "generate",
+      "tier": "quality",
+      "name": "Stable Audio 3 Small",
+      "license": "Stability AI Community License",
+      "files": [
+        {
+          "name": "stable-audio-3-small-music-q8_0.gguf",
+          "size": 1683576608,
+          "sha256": "a6d9176e11b857409b28cf5a69f4fefd8f3e61907b3b10d867f1f4c0a7eb9418",
+          "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/260c7cdefe0c7508190235869deae079782dd5e4/Stable-Audio-3-Small-Music-GGUF/stable-audio-3-small-music-q8_0.gguf"
         }
       ]
     }

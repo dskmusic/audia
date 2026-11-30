@@ -35,6 +35,7 @@ private val topics = listOf(
     R.string.help_open_t to R.string.help_open_b,
     R.string.help_stems_t to R.string.help_stems_b,
     R.string.help_analyze_t to R.string.help_analyze_b,
+    R.string.help_generate_t to R.string.help_generate_b,
     R.string.help_midi_t to R.string.help_midi_b,
     R.string.help_models_t to R.string.help_models_b,
     R.string.help_save_t to R.string.help_save_b,

@@ -23,4 +23,11 @@ AI models (NOT included in the app or in this repository; downloaded on demand b
   released by their community authors (Anjok07, aufr33, Kim and others) and the upstream repository
   (TRvlvr/model_repo) does not state a license: they are used here for non-commercial purposes only. MDX-Net:
   Kim et al., "KUIELab-MDX-Net", Music Demixing Challenge 2021.
+- Dettato (KobiMusic/dettato, GGUF conversion by audio.cpp) - Apache-2.0 (code and weights). Multi-instrument audio-to-MIDI transcription.
+- Stable Audio 3 Small (Stability AI, GGUF q8 by audio.cpp). This Stability AI Model is licensed under the Stability AI Community
+  License, Copyright (c) Stability AI Ltd. All Rights Reserved. Powered by Stability AI. Free below USD 1M of annual revenue.
 Model licenses and attributions apply to the downloaded files.
+
+Native engine: audio.cpp (https://github.com/0xShug0/audio.cpp, Copyright 2026 ShugoAI LLC, Apache-2.0) built with ggml
+(MIT, Copyright (c) The ggml authors) runs Dettato and Stable Audio. The compiled executable is bundled as
+app/src/main/jniLibs/arm64-v8a/libaudiocpp_cli.so; scripts/build_audiocpp_android.sh rebuilds it.

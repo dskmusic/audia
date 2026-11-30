@@ -39,10 +39,11 @@ object Catalog {
     const val MIDI = "midi"
     const val STEMS = "stems"
     const val KARAOKE = "karaoke"
-    val groups = listOf(MIDI, STEMS, KARAOKE)
+    const val GENERATE = "generate"
+    val groups = listOf(MIDI, STEMS, KARAOKE, GENERATE)
 
     /** Modelo por defecto de cada función. */
-    private val defaults = mapOf(MIDI to "basicpitch", STEMS to "htdemucs", KARAOKE to "mdx9482")
+    private val defaults = mapOf(MIDI to "basicpitch", STEMS to "htdemucs", KARAOKE to "mdx9482", GENERATE to "sa3small")
 
     fun load(ctx: Context): List<ModelDef> =
         Json { ignoreUnknownKeys = true }

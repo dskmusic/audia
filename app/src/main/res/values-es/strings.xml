@@ -56,7 +56,7 @@
     <string name="replay_tutorial">Repetir el tutorial</string>
     <string name="about">Acerca de</string>
     <string name="privacy_note">Tu audio nunca sale del dispositivo: toda la IA se ejecuta en local. Solo se descargan los modelos. Sin anuncios, sin analítica, sin rastreo.</string>
-    <string name="licenses_note">Modelos de IA: Basic Pitch (Apache-2.0) y HTDemucs (MIT). Motor: ONNX Runtime (MIT). Consulta NOTICE en el repositorio.</string>
+    <string name="licenses_note">Modelos de IA: Basic Pitch (Apache-2.0), HTDemucs (MIT), MDX-Net / UVR, Dettato (Apache-2.0) y Stable Audio 3 (Stability AI Community License; Powered by Stability AI). Motores: ONNX Runtime (MIT) y audio.cpp (Apache-2.0). Consulta NOTICE en el repositorio.</string>
     <string name="privacy_short">100 % en el dispositivo: tu audio nunca se sube.</string>
 
     <!-- Tutorial -->
@@ -216,4 +216,27 @@
     <string name="stop">Parar</string>
     <string name="loop_all">Repetir</string>
     <string name="experimental">(experimental)</string>
+    <string name="tool_generate">Generar loops</string>
+    <string name="tool_generate_d">Crea loops y samples a partir de una descripción con IA.</string>
+    <string name="generate">Generar</string>
+    <string name="busy_generate">Generando… %1$s</string>
+    <string name="gen_done">Audio generado</string>
+    <string name="gen_ai_label">Generado con IA (Stable Audio 3). Guárdalo o úsalo en las otras herramientas.</string>
+    <string name="err_prompt">Escribe antes una descripción.</string>
+    <string name="err_engine">El motor de IA no está disponible en este dispositivo (necesita un móvil ARM de 64 bits).</string>
+    <string name="prompt_label">Describe el sonido (en inglés funciona mejor)</string>
+    <string name="prompt_examples">Ejemplos</string>
+    <string name="gen_duration">Duración</string>
+    <string name="gen_steps">Pasos de calidad</string>
+    <string name="gen_seed">Semilla</string>
+    <string name="gen_seed_random">Aleatoria</string>
+    <string name="gen_note">Powered by Stability AI. El audio se genera en tu dispositivo (unas 3 veces su duración, 1,3 GB de RAM) y queda etiquetado como generado con IA. Por debajo de 5 segundos el modelo solo hace ruido. La misma semilla y descripción dan el mismo resultado.</string>
+    <string name="group_generate">Generar loops (texto a audio)</string>
+    <string name="midi_engine">Motor</string>
+    <string name="hint_basicpitch">Rápido. Funciona mejor con una melodía clara.</string>
+    <string name="hint_dettato">Multi-instrumento y más detallado, pero lento (varias veces la duración del audio) y necesita unos 2,5 GB de RAM. No incluye la batería. Los ajustes de detección no se aplican; el modo Melodía sí.</string>
+    <string name="midi_slow_title">Motor lento</string>
+    <string name="midi_slow_body">Este audio dura %1$s. Dettato puede tardar entre %2$d y %3$d minutos en un móvil (estimado) y necesita mucha memoria. Mantén la pantalla encendida. Puedes cancelar cuando quieras.</string>
+    <string name="help_generate_t">Generar loops (experimental)</string>
+    <string name="help_generate_b">Escribe una descripción (en inglés funciona mejor) y la IA crea un loop o sample de 5 a 15 segundos en tu dispositivo. Necesita un modelo grande (unos 1,7 GB, Stable Audio 3 Small) y un móvil reciente con bastante memoria libre: tarda unas 3 veces la duración del audio. El resultado queda etiquetado como generado con IA; guárdalo en WAV o M4A, o úsalo en las otras herramientas. Powered by Stability AI.</string>
 </resources>

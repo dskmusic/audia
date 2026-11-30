@@ -77,6 +77,8 @@ android {
 
 
     packaging {
+        // libaudiocpp_cli.so es un ejecutable (motor de IA de audio.cpp): se extrae al disco para poder lanzarlo.
+        jniLibs { useLegacyPackaging = true }
         resources {
             excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/INDEX.LIST", "/META-INF/DEPENDENCIES")
         }

@@ -56,7 +56,7 @@
     <string name="replay_tutorial">Replay tutorial</string>
     <string name="about">About</string>
     <string name="privacy_note">Your audio never leaves your device: all AI runs locally. Only the models are downloaded. No ads, no analytics, no tracking.</string>
-    <string name="licenses_note">AI models: Basic Pitch (Apache-2.0) and HTDemucs (MIT). Runtime: ONNX Runtime (MIT). See NOTICE in the repository.</string>
+    <string name="licenses_note">AI models: Basic Pitch (Apache-2.0), HTDemucs (MIT), MDX-Net / UVR, Dettato (Apache-2.0) and Stable Audio 3 (Stability AI Community License; Powered by Stability AI). Engines: ONNX Runtime (MIT) and audio.cpp (Apache-2.0). See NOTICE in the repository.</string>
     <string name="privacy_short">Fully on-device: your audio is never uploaded.</string>
 
     <!-- Tutorial -->
@@ -216,4 +216,27 @@
     <string name="stop">Stop</string>
     <string name="loop_all">Repeat</string>
     <string name="experimental">(experimental)</string>
+    <string name="tool_generate">Generate loops</string>
+    <string name="tool_generate_d">Create loops and samples from a text description with AI.</string>
+    <string name="generate">Generate</string>
+    <string name="busy_generate">Generating… %1$s</string>
+    <string name="gen_done">Audio generated</string>
+    <string name="gen_ai_label">Generated with AI (Stable Audio 3). Save it, or use it in the other tools.</string>
+    <string name="err_prompt">Write a description first.</string>
+    <string name="err_engine">The AI engine is not available on this device (it needs a 64-bit ARM phone).</string>
+    <string name="prompt_label">Describe the sound (English works best)</string>
+    <string name="prompt_examples">Examples</string>
+    <string name="gen_duration">Duration</string>
+    <string name="gen_steps">Quality steps</string>
+    <string name="gen_seed">Seed</string>
+    <string name="gen_seed_random">Random</string>
+    <string name="gen_note">Powered by Stability AI. The audio is generated on your device (about 3× the duration, 1.3 GB of RAM) and is labeled as AI-generated. Below 5 seconds the model only makes noise. The same seed and prompt give the same result.</string>
+    <string name="group_generate">Generate loops (text to audio)</string>
+    <string name="midi_engine">Engine</string>
+    <string name="hint_basicpitch">Fast. Best with a single clear melody.</string>
+    <string name="hint_dettato">Multi-instrument and more detailed, but slow (several times the length of the audio) and it needs about 2.5 GB of RAM. Drums are not included. Detection settings do not apply; Melody mode does.</string>
+    <string name="midi_slow_title">Slow engine</string>
+    <string name="midi_slow_body">This audio lasts %1$s. Dettato can take about %2$d to %3$d minutes on a phone (estimated) and needs a lot of memory. Keep the screen on. You can cancel at any time.</string>
+    <string name="help_generate_t">Generate loops (experimental)</string>
+    <string name="help_generate_b">Type a description (English works best) and the AI creates a loop or sample of 5 to 15 seconds on your device. It needs a large model (about 1.7 GB, Stable Audio 3 Small) and a recent phone with plenty of free memory: it takes about 3 times the audio length. The result is labeled as AI-generated; save it as WAV or M4A, or use it in the other tools. Powered by Stability AI.</string>
 </resources>

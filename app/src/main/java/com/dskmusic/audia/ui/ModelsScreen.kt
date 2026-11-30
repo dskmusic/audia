@@ -38,6 +38,7 @@ import com.dskmusic.audia.models.Status
 fun groupTitle(g: String) = when (g) {
     Catalog.MIDI -> R.string.group_midi
     Catalog.KARAOKE -> R.string.group_karaoke
+    Catalog.GENERATE -> R.string.group_generate
     else -> R.string.group_stems
 }
 

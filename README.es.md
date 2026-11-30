@@ -12,7 +12,8 @@
   - *Karaoke*: voz + instrumental con modelos MDX-Net más ligeros (cuatro opciones, desde 28 MB), incluido uno que conserva los coros.
   - Forma de onda con un color por pista (una pista silenciada desaparece de ella), mezclador con volumen / silencio / solo, y exportación de la mezcla o de cada pista.
 - **Tempo y tonalidad**: BPM y tonalidad con análisis de señal clásico (sin modelo).
-- **Audio a MIDI (experimental)**: Basic Pitch con piano roll editable, transporte (reproducir, parar, bucle, mover), reproducción con sintetizador y ajustes de detección (modo melodía, sensibilidad, nota más corta, filtro de notas fantasma, detectar a partir de una pista separada). Exporta `.mid`.
+- **Generar loops (experimental)**: describe un sonido y Stable Audio 3 crea un loop o sample de 5–15 s en tu dispositivo (etiquetado como generado con IA). Úsalo en las otras herramientas o guárdalo.
+- **Audio a MIDI (experimental)**: dos motores — Basic Pitch (rápido) y Dettato (multi-instrumento, lento, Apache-2.0) — con piano roll editable, transporte (reproducir, parar, bucle, mover), reproducción con sintetizador y ajustes de detección (modo melodía, sensibilidad, nota más corta, filtro de notas fantasma, detectar a partir de una pista separada). Exporta `.mid`.
 - **Guardar** en `Music/Audia` como WAV o M4A (AAC) con diálogo de nombre y tasa de bits, o compartir. Español / inglés, temas claro / oscuro / OLED, color de acento a elegir.
 
 ## Capturas
@@ -31,16 +32,18 @@ Los modelos **no** van en el APK ni en este repositorio. El catálogo es un dato
 
 | Función | Modelo | Tamaño |
 |---|---|---|
-| Audio a MIDI | Basic Pitch | 0,2 MB |
+| Audio a MIDI | Basic Pitch / Dettato | 0,2 / 72 MB |
+| Generar loops | Stable Audio 3 Small (q8) | 1,6 GB |
 | Separar pistas (completa) | HTDemucs | 290 MB |
 | Karaoke | MDX-Net 9482 / KARA / Inst Main / Inst HQ 3 | 28 / 28 / 50 / 63 MB |
 
-Consulta [NOTICE](NOTICE) para las licencias. Motor: ONNX Runtime para Android (CPU por defecto; la aceleración XNNPACK es experimental y está desactivada).
+Consulta [NOTICE](NOTICE) para las licencias. Motores: ONNX Runtime para Android (CPU por defecto; la aceleración XNNPACK es experimental y está desactivada) para Basic Pitch, HTDemucs y MDX-Net; y [audio.cpp](https://github.com/0xShug0/audio.cpp) (ggml, CPU) para Dettato y Stable Audio, ejecutado como proceso aparte (`libaudiocpp_cli.so`, solo arm64; se reconstruye con `scripts/build_audiocpp_android.sh`).
 
 ## Limitaciones
 - Separar una canción tarda en un móvil (unos 1,25 s de proceso por cada segundo de audio con el modelo completo en un Dimensity 9300).
 - Audio a MIDI funciona mejor con una melodía clara; las mezclas densas son menos precisas. Para canciones, separa antes las pistas y detecta a partir de la voz o del bajo.
-- El audio está limitado a 10 minutos. Aún no hay exportación a FLAC, eliminación de ruido ni generación con IA.
+- Dettato tarda unas 7 veces la duración del audio y ~2,5 GB de RAM; Stable Audio tarda unas 3 veces lo generado y ~1,3 GB (medido en un Dimensity 9300). El motor nativo necesita un móvil ARM de 64 bits.
+- El audio está limitado a 10 minutos. Aún no hay exportación a FLAC ni eliminación de ruido.
 
 ## Compilar
 Abre la carpeta en Android Studio y pulsa ▶, o ejecuta `./gradlew assembleDebug`. `local.properties` lo genera el IDE (`sdk.dir`).
