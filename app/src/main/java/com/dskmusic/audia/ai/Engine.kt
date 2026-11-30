@@ -35,6 +35,29 @@ object Engine {
 
     fun workDir(ctx: Context) = File(ctx.cacheDir, "engine").apply { mkdirs() }
 
+    /**
+     * El proceso hijo nace con las CPU restringidas (medido en un Dimensity 9300: solo las 4-6, de 8) aunque la app pueda usar todas.
+     * Con 4 hilos sincronizados sobre 3 núcleos tarda de 3 a 6 veces más. `taskset -a -p` (de Android) le devuelve todas las CPU;
+     * los hilos que cree después heredan la máscara. Si falla, no pasa nada: sigue con las que tenga.
+     */
+    private fun widenAffinity(p: Process) {
+        try {
+            val pid = (if (android.os.Build.VERSION.SDK_INT >= 33) p.pid().toString()
+                       else Regex("""pid=(\d+)""").find(p.toString())?.groupValues?.get(1)) ?: return
+            val n = cpuCount().coerceIn(1, 62)
+            val mask = ((1L shl n) - 1).toString(16)
+            ProcessBuilder("taskset", "-a", "-p", mask, pid).redirectErrorStream(true).start().let { t ->
+                t.inputStream.readBytes(); t.waitFor()
+            }
+        } catch (e: Exception) { Log.w("Audia", "affinity", e) }
+    }
+
+    /** Nº de CPU del dispositivo (de /sys, no de lo que la app tiene permitido ahora). */
+    private fun cpuCount(): Int = try {
+        val s = File("/sys/devices/system/cpu/present").readText().trim()   // "0-7"
+        s.substringAfter('-', s).toInt() + 1
+    } catch (_: Exception) { 8 }
+
     /** Registro del último trabajo (--log-file): se puede leer con `adb shell run-as <app> cat cache/engine/engine.log`. */
     fun logFile(ctx: Context) = File(workDir(ctx), "engine.log")
 
@@ -54,6 +77,7 @@ object Engine {
         env["TMPDIR"] = workDir(ctx).path
         env["HOME"] = workDir(ctx).path
         val p = pb.start()
+        widenAffinity(p)
         // Cancelar = matar el proceso. readLine() no responde a la cancelación de la corrutina: sin esto la app seguía "ocupada"
         // hasta que el motor terminaba solo.
         val killer = launch { try { awaitCancellation() } finally { if (p.isAlive) p.destroyForcibly() } }
