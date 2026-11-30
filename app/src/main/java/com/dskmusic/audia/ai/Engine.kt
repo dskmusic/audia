@@ -42,8 +42,8 @@ object Engine {
      */
     private fun widenAffinity(p: Process) {
         try {
-            val pid = (if (android.os.Build.VERSION.SDK_INT >= 33) p.pid().toString()
-                       else Regex("""pid=(\d+)""").find(p.toString())?.groupValues?.get(1)) ?: return
+            // Process.toString() en Android es "Process[pid=1234, hasExited=false]" (evita depender de Process.pid(), solo API 33+).
+            val pid = Regex("""pid=(\d+)""").find(p.toString())?.groupValues?.get(1) ?: return
             val n = cpuCount().coerceIn(1, 62)
             val mask = ((1L shl n) - 1).toString(16)
             ProcessBuilder("taskset", "-a", "-p", mask, pid).redirectErrorStream(true).start().let { t ->
