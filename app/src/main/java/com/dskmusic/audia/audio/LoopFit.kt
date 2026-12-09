@@ -47,10 +47,25 @@ object LoopFit {
         var b = bars
         var loopLen = (barLen * b).roundToInt()
         if (loopLen > avail) { b = maxOf(1, (avail / barLen).toInt()); loopLen = minOf(avail, (barLen * b).roundToInt()) }
+        val out = closeLoop(pcm, loopLen)
+        return Result(out, detected, stretched, b)
+    }
+
+    /** Loop sin tempo (efectos continuos: máquinas, lluvia, viento…): [seconds] de [src] con el final empalmado al principio. */
+    suspend fun fitFree(src: Pcm, seconds: Double): Pcm {
+        val st = Resample.convert(src, RATE, 2)
+        val xf = (XFADE_SEC * RATE).toInt()
+        // ponytail: sin buscar el mejor punto de corte; si un efecto no empalma bien, probar otra semilla.
+        val len = minOf((seconds * RATE).toInt(), st.frames - xf).coerceAtLeast(RATE / 2)
+        return closeLoop(st, minOf(len, st.frames))
+    }
+
+    /** Primeros [loopLen] fotogramas de [pcm] (estéreo 44,1 kHz) con crossfade de potencia constante usando la cola que sobra. */
+    private fun closeLoop(pcm: Pcm, loopLen: Int): Pcm {
         val xf = (XFADE_SEC * RATE).toInt()
         val out = ShortArray(loopLen * 2)
         System.arraycopy(pcm.data, 0, out, 0, out.size)
-        if (avail >= loopLen + xf) {
+        if (pcm.frames >= loopLen + xf) {
             // Los primeros xf fotogramas pasan de "lo que seguiría tras el final" a lo propio del principio.
             for (i in 0 until xf) {
                 val g = i.toDouble() / xf
@@ -62,7 +77,7 @@ object LoopFit {
                 }
             }
         }
-        return Result(Pcm(RATE, 2, out), detected, stretched, b)
+        return Pcm(RATE, 2, out)
     }
 
     /** Estira [p] (estéreo) a [ratio] × su duración, sin cambiar el tono. WSOLA con desfase común a los dos canales. */

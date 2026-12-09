@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Piano
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
@@ -57,15 +58,18 @@ fun HomeScreen(vm: ToolsViewModel, nav: Nav) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             Column(
                 Modifier.fillMaxWidth().heightIn(min = maxHeight).verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 12.dp),
+                    .padding(start = 20.dp, end = 20.dp, top = 36.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly,
             ) {
-                AppLogo(72.dp)
-                AppTitle(38.sp)
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy((-6).dp)) {
+                    AppLogo(72.dp)
+                    AppTitle(38.sp)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ToolCard(Icons.Default.GraphicEq, R.string.tool_stems, R.string.tool_stems_d) { open(ToolKind.STEMS) }
                     ToolCard(Icons.Default.Speed, R.string.tool_analyze, R.string.tool_analyze_d) { open(ToolKind.ANALYZE) }
                     ToolCard(Icons.Default.AutoAwesome, R.string.tool_generate, R.string.tool_generate_d, experimental = true) { open(ToolKind.GENERATE) }
+                    ToolCard(Icons.Default.Pets, R.string.tool_sfx, R.string.tool_sfx_d, experimental = true) { open(ToolKind.SFX) }
                     ToolCard(Icons.Default.Piano, R.string.tool_midi, R.string.tool_midi_d, experimental = true) { open(ToolKind.MIDI) }
                 }
                 OutlinedButton({ nav.push(Screen.Models) }, Modifier.fillMaxWidth()) {
@@ -90,7 +94,7 @@ private fun ToolCard(icon: ImageVector, title: Int, desc: Int, experimental: Boo
         Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Bottom) {

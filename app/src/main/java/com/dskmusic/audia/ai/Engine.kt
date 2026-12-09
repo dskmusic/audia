@@ -144,6 +144,8 @@ object Dettato {
 /** Stable Audio 3 Small (Stability AI Community License): texto a audio, loops y samples cortos. */
 object Generate {
     const val MIN_SEC = 5      // por debajo el modelo saca ruido (medido por DSK)
+    /** Efectos (SFX): se permiten clips más cortos; mínimo sin medir en móvil. */
+    const val SFX_MIN_SEC = 2
     const val MAX_SEC = 30
     /** Tiempo de proceso aproximado por segundo generado (medido: 3,1×) más la carga del modelo. */
     const val RTF = 3.2f

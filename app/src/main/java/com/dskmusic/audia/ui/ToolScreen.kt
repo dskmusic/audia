@@ -110,6 +110,7 @@ private fun mdxHint(id: String) = when (id) {
 fun toolTitle(k: ToolKind) = when (k) {
     ToolKind.PLAYER -> R.string.my_audio; ToolKind.MIDI -> R.string.tool_midi; ToolKind.STEMS -> R.string.tool_stems
     ToolKind.ANALYZE -> R.string.tool_analyze; ToolKind.GENERATE -> R.string.tool_generate
+    ToolKind.SFX -> R.string.tool_sfx
 }
 
 @Composable
@@ -148,6 +149,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
         if (mm.selected(Catalog.MIDI)?.id == "dettato") { midiWarn = true } else { requireModel(Catalog.MIDI) { vm.runMidi() } }
     }
     val hasAudio = vm.audio != null
+    val isGen = kind == ToolKind.GENERATE || kind == ToolKind.SFX
     // Mientras corre un trabajo largo: la pantalla no se apaga (se evita que el sistema duerma la CPU) y el título no se anima (menos calor).
     val view = androidx.compose.ui.platform.LocalView.current
     DisposableEffect(vm.busy) { view.keepScreenOn = vm.busy; onDispose { view.keepScreenOn = false } }
@@ -175,18 +177,19 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                             if (prog != null) LinearProgressIndicator({ prog }, Modifier.fillMaxWidth()) else LinearProgressIndicator(Modifier.fillMaxWidth())
                             OutlinedButton({ vm.cancelJob() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel), maxLines = 1) }
                         } else {
-                            val label = when (kind) { ToolKind.MIDI -> R.string.convert_midi; ToolKind.STEMS -> R.string.separate; ToolKind.GENERATE -> R.string.generate; else -> R.string.analyze }
+                            val label = when (kind) { ToolKind.MIDI -> R.string.convert_midi; ToolKind.STEMS -> R.string.separate; ToolKind.GENERATE, ToolKind.SFX -> R.string.generate; else -> R.string.analyze }
                             Button(
                                 {
                                     when (kind) {
                                         ToolKind.MIDI -> if (vm.notes.isNotEmpty() && vm.midiDirty) confirmReplace = true else startMidi()
                                         ToolKind.STEMS -> stemsWarn = true
                                         ToolKind.GENERATE -> requireModel(Catalog.GENERATE) { vm.runGenerate() }
+                                        ToolKind.SFX -> requireModel(Catalog.SFX) { vm.runGenerate(sfx = true) }
                                         else -> vm.runAnalyze(major, minor)
                                     }
                                 },
                                 Modifier.fillMaxWidth(),
-                                enabled = if (kind == ToolKind.GENERATE) vm.genPrompt.isNotBlank() && !vm.exporting else hasAudio && !vm.loading && !vm.recording && vm.countdown == 0 && !vm.exporting,
+                                enabled = if (isGen) vm.genPrompt.isNotBlank() && !vm.exporting else hasAudio && !vm.loading && !vm.recording && vm.countdown == 0 && !vm.exporting,
                             ) { Text(stringResource(label), maxLines = 1) }
                         }
                     }
@@ -197,15 +200,15 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
         Column(Modifier.padding(pad).padding(horizontal = 16.dp).hintedScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(stringResource(toolTitle(kind)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                if (kind == ToolKind.MIDI || kind == ToolKind.GENERATE) Text(stringResource(R.string.experimental), Modifier.padding(start = 8.dp, bottom = 3.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (kind == ToolKind.MIDI || isGen) Text(stringResource(R.string.experimental), Modifier.padding(start = 8.dp, bottom = 3.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (kind == ToolKind.GENERATE) GenerateCard(vm) else SourceCard(vm, { picker.launch("audio/*") }, startRecord, { vm.stopRecording() }, { saveReq = SaveReq.Audio })
+            if (kind == ToolKind.SFX) SfxCard(vm) else if (kind == ToolKind.GENERATE) GenerateCard(vm) else SourceCard(vm, { picker.launch("audio/*") }, startRecord, { vm.stopRecording() }, { saveReq = SaveReq.Audio })
             if (vm.exporting) {
                 LinearProgressIndicator({ vm.exportProgress }, Modifier.fillMaxWidth())
                 Text(stringResource(R.string.exporting), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val capturing = vm.countdown > 0 || vm.recording    // mientras se cuenta o se graba, solo se ve la grabación
-            if (hasAudio && !capturing && (kind != ToolKind.GENERATE || vm.audioIsGenerated)) {
+            if (hasAudio && !capturing && (!isGen || vm.audioIsGenerated)) {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Column(Modifier.padding(12.dp)) { WavePlayer(vm) }
                 }
@@ -221,8 +224,8 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                     ToolKind.MIDI -> MidiPanel(vm, zoom, { zoom = it }, resultMod) { saveReq = SaveReq.Midi }
                     ToolKind.STEMS -> StemsPanel(vm, resultMod) { saveReq = it }
                     ToolKind.ANALYZE -> AnalyzePanel(vm, resultMod)
-                    ToolKind.GENERATE -> Column(resultMod.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.gen_ai_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ToolKind.GENERATE, ToolKind.SFX -> Column(resultMod.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(if (kind == ToolKind.SFX) R.string.sfx_gen_ai_label else R.string.gen_ai_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         vm.genLastSeed?.let { sd ->
                             // Tocar la semilla la copia al portapapeles (con la misma descripción y ajustes da el mismo resultado).
                             Text(
@@ -554,6 +557,41 @@ private val GEN_EXAMPLES = listOf(
     "Warm ambient pad with soft piano",
     "Tight funk drum loop, 100 BPM",
 )
+
+private val SFX_EXAMPLES = listOf(
+    "Dog barking twice, outdoors",
+    "Heavy rain on a tin roof with distant thunder",
+    "Wooden door creaking open slowly",
+    "Footsteps on gravel, steady walk",
+    "Laser blast, sci-fi, short",
+    "Crowd cheering in a stadium",
+)
+
+@Composable
+private fun SfxCard(vm: ToolsViewModel) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                vm.genPrompt, { vm.changeGenPrompt(it) }, Modifier.fillMaxWidth(), enabled = !vm.genBusy,
+                label = { Text(stringResource(R.string.sfx_label)) }, minLines = 2, maxLines = 4,
+            )
+            Text(stringResource(R.string.sfx_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.prompt_examples), style = MaterialTheme.typography.labelLarge)
+            ChipFlow {
+                SFX_EXAMPLES.forEach { ex -> FilterChip(vm.genPrompt == ex, { vm.changeGenPrompt(ex) }, { Text(ex, maxLines = 1) }, enabled = !vm.genBusy) }
+            }
+            SwitchRow(R.string.sfx_loop, R.string.sfx_loop_hint, vm.sfxLoop) { vm.sfxLoop = it }
+            LabeledSlider(stringResource(R.string.gen_duration), vm.genSeconds.toFloat(), 2f..30f, "${vm.genSeconds} s") { vm.changeGenSeconds(Math.round(it)) }
+            LabeledSlider(stringResource(R.string.gen_steps), vm.genSteps.toFloat(), 4f..16f, "${vm.genSteps}") { vm.changeGenSteps(Math.round(it)) }
+            OutlinedTextField(
+                vm.genSeed, { vm.changeGenSeed(it) }, Modifier.fillMaxWidth(), enabled = !vm.genBusy, singleLine = true,
+                label = { Text(stringResource(R.string.gen_seed)) }, placeholder = { Text(stringResource(R.string.gen_seed_random)) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+            )
+            Text(stringResource(R.string.sfx_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
 
 @Composable
 private fun GenerateCard(vm: ToolsViewModel) {

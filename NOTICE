@@ -26,6 +26,7 @@ AI models (NOT included in the app or in this repository; downloaded on demand b
 - Dettato (KobiMusic/dettato, GGUF conversion by audio.cpp) - Apache-2.0 (code and weights). Multi-instrument audio-to-MIDI transcription.
 - Stable Audio 3 Small (Stability AI, GGUF q8 by audio.cpp). This Stability AI Model is licensed under the Stability AI Community
   License, Copyright (c) Stability AI Ltd. All Rights Reserved. Powered by Stability AI. Free below USD 1M of annual revenue.
+- Stable Audio 3 Small SFX (Stability AI, GGUF q8 by audio.cpp), same Stability AI Community License; mirrored in the "models" release of this repository.
 Model licenses and attributions apply to the downloaded files.
 
 Native engine: audio.cpp (https://github.com/0xShug0/audio.cpp, Copyright 2026 ShugoAI LLC, Apache-2.0) built with ggml

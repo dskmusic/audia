@@ -26,7 +26,7 @@ android {
     defaultConfig {
         applicationId = "com.dskmusic.audia"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
         // Solo arm64-v8a: móviles actuales.

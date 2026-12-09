@@ -254,4 +254,16 @@
     <string name="rec_get_ready">Recording starts in…</string>
     <string name="rec_label">REC</string>
     <string name="rec_tip">Get close to the sound and keep the room quiet. Recording starts when the counter ends.</string>
+    <string name="tool_sfx">Generate effects (SFX)</string>
+    <string name="tool_sfx_d">Create sound effects, noises and animals from text.</string>
+    <string name="group_sfx">Generate effects (SFX)</string>
+    <string name="sfx_label">Describe the effect (English works best)</string>
+    <string name="sfx_hint">Short one-shot effects: impacts, whooshes, footsteps, doors, weather, machines, animals, ambiences. Describe the sound, the material and the space (e.g. "in a large hall").</string>
+    <string name="sfx_gen_ai_label">Generated with AI (Stable Audio 3 SFX). Save it, or use it in the other tools.</string>
+    <string name="sfx_note">Powered by Stability AI. Effects are generated on your device (about 3× the duration, 1.3 GB of RAM) and labeled as AI-generated. Not for music: use Generate loops for that.</string>
+    <string name="help_sfx_t">Generate effects (experimental)</string>
+    <string name="help_sfx_b">Describe a sound effect (English works best) and the AI creates it on your device: impacts, explosions, footsteps, doors, rain, wind, engines, UI sounds, animals, crowds and ambiences. It needs its own model (about 1.7 GB, Stable Audio 3 Small SFX) and a recent phone with plenty of free memory; it takes about 3 times the audio length. Short effects work best; try several seeds and keep your favourite. Tap the seed to copy it.</string>
+    <string name="sfx_loop">Continuous loop</string>
+    <string name="sfx_loop_hint">For steady sounds (machines, engines, rain, wind, crowds): the end is blended into the start so it repeats without a gap. The duration is the loop length. Not for one-off sounds like a bark or a slam.</string>
+    <string name="gen_done_sfx_loop">Effect loop ready</string>
 </resources>

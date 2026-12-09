@@ -254,4 +254,16 @@
     <string name="rec_get_ready">La grabación empieza en…</string>
     <string name="rec_label">REC</string>
     <string name="rec_tip">Acércate al sonido y procura que haya silencio. La grabación empieza al terminar la cuenta.</string>
+    <string name="tool_sfx">Generar efectos (SFX)</string>
+    <string name="tool_sfx_d">Crea efectos de sonido, ruidos y animales a partir de un texto.</string>
+    <string name="group_sfx">Generar efectos (SFX)</string>
+    <string name="sfx_label">Describe el efecto (en inglés funciona mejor)</string>
+    <string name="sfx_hint">Efectos cortos: impactos, barridos, pasos, puertas, clima, máquinas, animales, ambientes. Describe el sonido, el material y el espacio (p. ej. "in a large hall").</string>
+    <string name="sfx_gen_ai_label">Generado con IA (Stable Audio 3 SFX). Guárdalo o úsalo en las otras herramientas.</string>
+    <string name="sfx_note">Powered by Stability AI. Los efectos se generan en tu dispositivo (unas 3 veces su duración, 1,3 GB de RAM) y quedan etiquetados como generados con IA. No es para música: usa Generar loops.</string>
+    <string name="help_sfx_t">Generar efectos (experimental)</string>
+    <string name="help_sfx_b">Describe un efecto de sonido (en inglés funciona mejor) y la IA lo crea en tu dispositivo: impactos, explosiones, pasos, puertas, lluvia, viento, motores, sonidos de interfaz, animales, multitudes y ambientes. Necesita su propio modelo (unos 1,7 GB, Stable Audio 3 Small SFX) y un móvil reciente con bastante memoria libre; tarda unas 3 veces la duración del audio. Funcionan mejor los efectos cortos; prueba varias semillas y quédate con la que prefieras. Toca la semilla para copiarla.</string>
+    <string name="sfx_loop">Loop continuo</string>
+    <string name="sfx_loop_hint">Para sonidos constantes (máquinas, motores, lluvia, viento, multitudes): el final se funde con el principio para repetirse sin corte. La duración es la del loop. No sirve para sonidos puntuales como un ladrido o un portazo.</string>
+    <string name="gen_done_sfx_loop">Loop de efecto listo</string>
 </resources>

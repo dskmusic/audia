@@ -62,7 +62,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-enum class ToolKind { PLAYER, MIDI, STEMS, ANALYZE, GENERATE }
+enum class ToolKind { PLAYER, MIDI, STEMS, ANALYZE, GENERATE, SFX }
 
 /** Aviso centrado y breve. [toast] = además un Toast del sistema (resultado de guardar). */
 data class Notice(@StringRes val res: Int, val args: List<Any> = emptyList(), val ok: Boolean = true, val toast: Boolean = false, val id: Long = System.nanoTime())
@@ -687,9 +687,11 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
     private var genJob: Job? = null
 
     fun changeGenPrompt(v: String) { genPrompt = v.take(300) }
-    fun changeGenSeconds(v: Int) { genSeconds = v.coerceIn(Generate.MIN_SEC, Generate.MAX_SEC) }
+    fun changeGenSeconds(v: Int) { genSeconds = v.coerceIn(Generate.SFX_MIN_SEC, Generate.MAX_SEC) }
     fun changeGenSteps(v: Int) { genSteps = v.coerceIn(4, 16) }
     fun changeGenSeed(v: String) { genSeed = v.filter { it.isDigit() }.take(9) }
+    /** Efectos: loop continuo sin tempo (desactivado por defecto). */
+    var sfxLoop by mutableStateOf(false)
     fun changeGenLoop(v: Boolean) { genLoop = v; keepBarsValid() }
     fun changeGenBpm(v: String) { genBpmText = v.filter { it.isDigit() }.take(3); keepBarsValid() }
     fun changeGenBars(v: Int) { genBars = v; keepBarsValid() }
@@ -698,19 +700,20 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         if (ok.isNotEmpty() && genBars !in ok) genBars = ok.last()
     }
 
-    fun runGenerate() {
-        val def = AudiaApp.models.selected(Catalog.GENERATE) ?: return
+    fun runGenerate(sfx: Boolean = false) {
+        val def = AudiaApp.models.selected(if (sfx) Catalog.SFX else Catalog.GENERATE) ?: return
         val prompt0 = genPrompt.trim()
         if (prompt0.isEmpty()) { say(R.string.err_prompt, ok = false); return }
         val path = AudiaApp.models.path(def)
-        val loop = genLoop
+        val loop = genLoop && !sfx
+        val freeLoop = sfx && sfxLoop
         val bpm = genBpm
         val bars = genBars
         // Loop: se genera un poco más largo (margen para estirar y para el crossfade) y se recorta después.
-        val seconds = if (loop) Math.ceil(LoopFit.barsSeconds(bars, bpm) * 1.25 + 1.0).toInt().coerceIn(Generate.MIN_SEC, Generate.MAX_SEC) else genSeconds
+        val seconds = if (loop) Math.ceil(LoopFit.barsSeconds(bars, bpm) * 1.25 + 1.0).toInt().coerceIn(Generate.MIN_SEC, Generate.MAX_SEC) else if (freeLoop) (genSeconds + 1).coerceIn(Generate.SFX_MIN_SEC, Generate.MAX_SEC) else if (sfx) genSeconds else genSeconds.coerceAtLeast(Generate.MIN_SEC)
         val steps = genSteps
         val seed: Long = genSeed.toLongOrNull() ?: kotlin.random.Random.nextLong(1L, 999_999_999L)
-        val prompt = if (loop) Generate.loopPrompt(prompt0, bpm) else prompt0
+        val prompt = if (loop) Generate.loopPrompt(prompt0, bpm) else if (freeLoop) "$prompt0, continuous, steady, seamless loop, no fade in, no fade out" else prompt0
         warnIfPowerSave()
         stopAllPlayback()
         genJob?.cancel()
@@ -741,6 +744,14 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
                     configureLoop(true, 0f, 1f)             // se reproduce en bucle
                     Log.i("Audia", "loop fit: detected ${fit.detectedBpm} BPM, stretched=${fit.stretched}, ${fit.bars} bars @ $bpm")
                     say(R.string.gen_done_loop, fit.bars, bpm); resultTick++; buzz(t0)
+                } else if (freeLoop) {
+                    val fit = withContext(Dispatchers.Default) { LoopFit.fitFree(pcm, genSeconds.toDouble()) }
+                    val pk = withContext(Dispatchers.Default) { computePeaks(fit, 1000) }
+                    install(fit, "AI_sfxloop_" + Saver.defaultName("").trim('_'), pk)
+                    audioIsGenerated = true
+                    genLastSeed = seed; genLastSeconds = (System.nanoTime() - t0) / 1e9f
+                    configureLoop(true, 0f, 1f)
+                    say(R.string.gen_done_sfx_loop); resultTick++; buzz(t0)
                 } else {
                     val pk = withContext(Dispatchers.Default) { computePeaks(pcm, 1000) }
                     install(pcm, Saver.defaultName("AI"), pk)

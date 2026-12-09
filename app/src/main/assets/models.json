@@ -135,6 +135,21 @@
           "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/260c7cdefe0c7508190235869deae079782dd5e4/Stable-Audio-3-Small-Music-GGUF/stable-audio-3-small-music-q8_0.gguf"
         }
       ]
+    },
+    {
+      "id": "sa3sfx",
+      "group": "sfx",
+      "tier": "quality",
+      "name": "Stable Audio 3 Small SFX",
+      "license": "Stability AI Community License",
+      "files": [
+        {
+          "name": "stable-audio-3-small-sfx-q8_0.gguf",
+          "size": 1683576512,
+          "sha256": "bfe435d2c5841868a7025433929ee250e51e491be369a279f341221539c71841",
+          "url": "https://github.com/dskmusic/audia/releases/download/models/stable-audio-3-small-sfx-q8_0.gguf"
+        }
+      ]
     }
   ]
 }
