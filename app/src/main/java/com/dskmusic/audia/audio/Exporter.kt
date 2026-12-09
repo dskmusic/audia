@@ -133,7 +133,11 @@ object Exporter {
 object Saver {
     private const val DIR = "Audia"
 
-    fun defaultName(prefix: String) = prefix + "_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+    /** Nombre por defecto: prefijo, [tag] opcional (p. ej. la descripción usada al generar, limpia y corta) y fecha y hora. */
+    fun defaultName(prefix: String, tag: String = ""): String {
+        val t = tag.replace(Regex("[^\\p{L}\\p{N}]+"), "_").trim('_').take(40).trim('_')
+        return prefix + (if (t.isEmpty()) "" else "_$t") + "_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+    }
 
     fun cleanName(n: String, fallback: String): String {
         val c = n.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().trim('.')

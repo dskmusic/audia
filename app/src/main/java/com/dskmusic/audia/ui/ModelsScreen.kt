@@ -40,6 +40,7 @@ fun groupTitle(g: String) = when (g) {
     Catalog.KARAOKE -> R.string.group_karaoke
     Catalog.GENERATE -> R.string.group_generate
     Catalog.SFX -> R.string.group_sfx
+    Catalog.TRANSLATE -> R.string.group_translate
     else -> R.string.group_stems
 }
 
@@ -129,7 +130,7 @@ private fun ModelCard(def: ModelDef, download: (String) -> Unit) {
 
 /** Aviso del editor: falta el modelo de una función. Permite descargarlo ahí mismo y se cierra al terminar. */
 @Composable
-fun NeedModelDialog(group: String, onDismiss: () -> Unit, onManage: () -> Unit, onReady: () -> Unit) {
+fun NeedModelDialog(group: String, onDismiss: () -> Unit, onManage: () -> Unit, onReady: () -> Unit, onSkip: (() -> Unit)? = null) {
     val mm = AudiaApp.models
     val def = mm.selected(group) ?: run { onDismiss(); return }
     val st = mm.state(def.id)
@@ -149,6 +150,6 @@ fun NeedModelDialog(group: String, onDismiss: () -> Unit, onManage: () -> Unit, 
             if (st.status == Status.DOWNLOADING) TextButton({ mm.cancel(def.id) }) { Text(stringResource(R.string.cancel)) }
             else Button({ download(def.id) }) { Text(stringResource(R.string.download)) }
         },
-        dismissButton = { Row { TextButton(onManage) { Text(stringResource(R.string.manage_models)) }; TextButton(onDismiss) { Text(stringResource(R.string.close)) } } },
+        dismissButton = { Row { TextButton(onManage) { Text(stringResource(R.string.manage_models)) }; if (onSkip != null) TextButton(onSkip) { Text(stringResource(R.string.skip_translate)) } else TextButton(onDismiss) { Text(stringResource(R.string.close)) } } },
     )
 }

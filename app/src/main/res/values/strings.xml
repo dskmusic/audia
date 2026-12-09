@@ -23,11 +23,11 @@
 
     <!-- Tools -->
     <string name="tool_midi">Audio to MIDI</string>
-    <string name="tool_midi_d">Turn a melody into notes.</string>
+    <string name="tool_midi_d">Turn a melody into editable MIDI notes.</string>
     <string name="tool_stems">Separate tracks</string>
     <string name="tool_stems_d">Vocals, drums, bass and more.</string>
     <string name="tool_analyze">Tempo and key</string>
-    <string name="tool_analyze_d">BPM and key of any audio.</string>
+    <string name="tool_analyze_d">Detect the BPM and key of any audio file.</string>
 
     <!-- Settings -->
     <string name="settings">Settings</string>
@@ -216,7 +216,7 @@
     <string name="loop_all">Repeat</string>
     <string name="experimental">(experimental)</string>
     <string name="tool_generate">Generate loops</string>
-    <string name="tool_generate_d">Create loops from a text prompt.</string>
+    <string name="tool_generate_d">Create loops and samples from a text prompt.</string>
     <string name="generate">Generate</string>
     <string name="busy_generate">Generating… %1$s</string>
     <string name="gen_done">Audio generated</string>
@@ -254,8 +254,8 @@
     <string name="rec_get_ready">Recording starts in…</string>
     <string name="rec_label">REC</string>
     <string name="rec_tip">Get close to the sound and keep the room quiet. Recording starts when the counter ends.</string>
-    <string name="tool_sfx">Generate effects (SFX)</string>
-    <string name="tool_sfx_d">Create sound effects, noises and animals from text.</string>
+    <string name="tool_sfx">Generate effects</string>
+    <string name="tool_sfx_d">Create noises and effects from a text prompt.</string>
     <string name="group_sfx">Generate effects (SFX)</string>
     <string name="sfx_label">Describe the effect (English works best)</string>
     <string name="sfx_hint">Short one-shot effects: impacts, whooshes, footsteps, doors, weather, machines, animals, ambiences. Describe the sound, the material and the space (e.g. "in a large hall").</string>
@@ -266,4 +266,9 @@
     <string name="sfx_loop">Continuous loop</string>
     <string name="sfx_loop_hint">For steady sounds (machines, engines, rain, wind, crowds): the end is blended into the start so it repeats without a gap. The duration is the loop length. Not for one-off sounds like a bark or a slam.</string>
     <string name="gen_done_sfx_loop">Effect loop ready</string>
+    <string name="group_translate">Translate prompts (Spanish → English)</string>
+    <string name="translate_setting">Translate prompts to English</string>
+    <string name="translate_hint">If you write the description in Spanish, a small on-device model (about 115 MB) translates it to English before generating, which gives better results.</string>
+    <string name="skip_translate">Skip translation</string>
+    <string name="gen_translated">Translated prompt: %1$s</string>
 </resources>

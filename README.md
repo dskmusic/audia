@@ -13,6 +13,7 @@
   - A colored waveform per track (a muted track disappears from it), volume / mute / solo mixer, and export of the mix or of each track.
 - **Tempo and key**: BPM and musical key with classic signal analysis (no model).
 - **Generate loops (experimental)**: describe a sound and Stable Audio 3 creates a 5–30 s loop or sample on your device (labeled as AI-generated). Use it in the other tools or save it.
+- **Generate effects / SFX (experimental)**: describe a sound effect (impacts, footsteps, doors, weather, machines, animals, ambiences…) and Stable Audio 3 SFX creates a 2–30 s clip on your device. Optional **continuous loop** blends the end into the start so steady sounds (an engine, rain) repeat seamlessly. Saved files include your prompt in the name. If you write the prompt in Spanish, a small on-device model (Opus-MT, 115 MB, optional in Settings) translates it to English first for better results.
 - **Audio to MIDI (experimental)**: two engines — Basic Pitch (fast) and Dettato (multi-instrument, slow, Apache-2.0) — with an editable piano roll, transport (play, stop, loop, seek), synth playback, and detection settings (melody mode, sensitivity, shortest note, ghost-note filter, detect from a separated track). Exports `.mid`.
 - **Save** to `Music/Audia` as WAV or M4A (AAC) with a name and bitrate dialog, or share. English / Spanish, light / dark / OLED themes, custom accent color.
 
@@ -34,6 +35,8 @@ Models are **not** in the APK or in this repository. The catalog is data (`app/s
 |---|---|---|
 | Audio to MIDI | Basic Pitch / Dettato | 0.2 / 72 MB |
 | Generate loops | Stable Audio 3 Small (q8) | 1.6 GB |
+| Generate effects (SFX) | Stable Audio 3 Small SFX (q8) | 1.6 GB |
+| Prompt translation (es → en) | Opus-MT es-en (int8) | 115 MB |
 | Separate tracks (full) | HTDemucs | 290 MB |
 | Karaoke | MDX-Net 9482 / KARA / Inst Main / Inst HQ 3 | 28 / 28 / 50 / 63 MB |
 

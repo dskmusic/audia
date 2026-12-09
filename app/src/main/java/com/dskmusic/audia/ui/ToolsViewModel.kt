@@ -32,6 +32,7 @@ import com.dskmusic.audia.ai.Ort
 import com.dskmusic.audia.ai.Posteriors
 import com.dskmusic.audia.ai.StemMixSource
 import com.dskmusic.audia.ai.Stems
+import com.dskmusic.audia.ai.Translator
 import com.dskmusic.audia.audio.Analysis
 import com.dskmusic.audia.audio.AudioDecoder
 import com.dskmusic.audia.audio.AudioTooLongException
@@ -664,6 +665,9 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var genSeed by mutableStateOf("")
         private set
+    /** Descripción usada en la última generación (va en el nombre del archivo al guardar). */
+    var genLastPrompt by mutableStateOf("")
+        private set
     /** Semilla con la que se generó el audio actual (si se dejó vacía, se elige una al azar para poder mostrarla y repetir el resultado). */
     var genLastSeed by mutableStateOf<Long?>(null)
         private set
@@ -700,7 +704,16 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         if (ok.isNotEmpty() && genBars !in ok) genBars = ok.last()
     }
 
-    fun runGenerate(sfx: Boolean = false) {
+    /** Descripción en inglés usada en la última generación, si se tradujo del español (vacío si no). */
+    var genTranslated by mutableStateOf("")
+        private set
+
+    /** ¿Hay que traducir la descripción actual (ajuste activo, parece español) y el modelo de traducción está descargado? */
+    fun wantsTranslationNeedsModel(): Boolean = AudiaApp.prefs.translatePrompts && genPrompt.isNotBlank() &&
+        Translator.isSpanish(genPrompt, ctx.resources.configuration.locales[0].language == "es")
+    fun wantsTranslation(): Boolean = wantsTranslationNeedsModel() && AudiaApp.models.selected(Catalog.TRANSLATE)?.let { AudiaApp.models.isReady(it.id) } == true
+
+    fun runGenerate(sfx: Boolean = false, translate: Boolean = true) {
         val def = AudiaApp.models.selected(if (sfx) Catalog.SFX else Catalog.GENERATE) ?: return
         val prompt0 = genPrompt.trim()
         if (prompt0.isEmpty()) { say(R.string.err_prompt, ok = false); return }
@@ -713,7 +726,8 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
         val seconds = if (loop) Math.ceil(LoopFit.barsSeconds(bars, bpm) * 1.25 + 1.0).toInt().coerceIn(Generate.MIN_SEC, Generate.MAX_SEC) else if (freeLoop) (genSeconds + 1).coerceIn(Generate.SFX_MIN_SEC, Generate.MAX_SEC) else if (sfx) genSeconds else genSeconds.coerceAtLeast(Generate.MIN_SEC)
         val steps = genSteps
         val seed: Long = genSeed.toLongOrNull() ?: kotlin.random.Random.nextLong(1L, 999_999_999L)
-        val prompt = if (loop) Generate.loopPrompt(prompt0, bpm) else if (freeLoop) "$prompt0, continuous, steady, seamless loop, no fade in, no fade out" else prompt0
+        genLastPrompt = prompt0
+        fun build(p: String) = if (loop) Generate.loopPrompt(p, bpm) else if (freeLoop) "$p, continuous, steady, seamless loop, no fade in, no fade out" else p
         warnIfPowerSave()
         stopAllPlayback()
         genJob?.cancel()
@@ -732,6 +746,19 @@ class ToolsViewModel(app: Application) : AndroidViewModel(app) {
             val out = File(Engine.workDir(ctx), "gen.wav")
             try {
                 if (!Engine.available(ctx)) throw EngineMissing()
+                // Descripción en español → inglés (si el ajuste está activo y el modelo descargado); si algo falla se usa el texto original.
+                genTranslated = ""
+                var p0 = prompt0
+                if (translate && wantsTranslation()) {
+                    try {
+                        val tm = AudiaApp.models.selected(Catalog.TRANSLATE)!!
+                        val f = { i: Int -> AudiaApp.models.file(tm, i) }
+                        val t = withContext(Dispatchers.Default) { Translator.translate(f(0), f(1), f(2), f(3), prompt0) }
+                        if (t.isNotBlank()) { p0 = t; genTranslated = t }
+                    } catch (e: CancellationException) { throw e
+                    } catch (e: Throwable) { Log.w("Audia", "translate failed", e) }
+                }
+                val prompt = build(p0)
                 val code = Generate.run(ctx, path, prompt, seconds, steps, seed, out)
                 if (code != 0 || !out.isFile) throw IllegalStateException("engine exit $code")
                 val pcm = withContext(Dispatchers.IO) { AudioDecoder.decode(ctx, Uri.fromFile(out)) }

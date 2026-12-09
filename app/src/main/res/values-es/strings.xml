@@ -23,11 +23,11 @@
 
     <!-- Herramientas -->
     <string name="tool_midi">Audio a MIDI</string>
-    <string name="tool_midi_d">Convierte una melodía en notas.</string>
+    <string name="tool_midi_d">Convierte una melodía en notas MIDI editables.</string>
     <string name="tool_stems">Separar pistas</string>
     <string name="tool_stems_d">Voz, batería, bajo y más.</string>
     <string name="tool_analyze">Tempo y tonalidad</string>
-    <string name="tool_analyze_d">BPM y tonalidad de cualquier audio.</string>
+    <string name="tool_analyze_d">Detecta el BPM y la tonalidad de un audio.</string>
 
     <!-- Ajustes -->
     <string name="settings">Ajustes</string>
@@ -216,7 +216,7 @@
     <string name="loop_all">Repetir</string>
     <string name="experimental">(experimental)</string>
     <string name="tool_generate">Generar loops</string>
-    <string name="tool_generate_d">Crea loops a partir de un texto.</string>
+    <string name="tool_generate_d">Crea loops y samples a partir de un texto.</string>
     <string name="generate">Generar</string>
     <string name="busy_generate">Generando… %1$s</string>
     <string name="gen_done">Audio generado</string>
@@ -254,8 +254,8 @@
     <string name="rec_get_ready">La grabación empieza en…</string>
     <string name="rec_label">REC</string>
     <string name="rec_tip">Acércate al sonido y procura que haya silencio. La grabación empieza al terminar la cuenta.</string>
-    <string name="tool_sfx">Generar efectos (SFX)</string>
-    <string name="tool_sfx_d">Crea efectos de sonido, ruidos y animales a partir de un texto.</string>
+    <string name="tool_sfx">Generar efectos</string>
+    <string name="tool_sfx_d">Crea ruidos y efectos a partir de un texto.</string>
     <string name="group_sfx">Generar efectos (SFX)</string>
     <string name="sfx_label">Describe el efecto (en inglés funciona mejor)</string>
     <string name="sfx_hint">Efectos cortos: impactos, barridos, pasos, puertas, clima, máquinas, animales, ambientes. Describe el sonido, el material y el espacio (p. ej. "in a large hall").</string>
@@ -266,4 +266,9 @@
     <string name="sfx_loop">Loop continuo</string>
     <string name="sfx_loop_hint">Para sonidos constantes (máquinas, motores, lluvia, viento, multitudes): el final se funde con el principio para repetirse sin corte. La duración es la del loop. No sirve para sonidos puntuales como un ladrido o un portazo.</string>
     <string name="gen_done_sfx_loop">Loop de efecto listo</string>
+    <string name="group_translate">Traducir descripciones (español → inglés)</string>
+    <string name="translate_setting">Traducir la descripción al inglés</string>
+    <string name="translate_hint">Si escribes la descripción en español, un modelo pequeño en tu móvil (unos 115 MB) la traduce al inglés antes de generar, lo que da mejores resultados.</string>
+    <string name="skip_translate">Sin traducir</string>
+    <string name="gen_translated">Descripción traducida: %1$s</string>
 </resources>

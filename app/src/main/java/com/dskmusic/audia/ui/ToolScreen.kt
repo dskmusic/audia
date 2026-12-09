@@ -148,6 +148,15 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
     val startMidi: () -> Unit = {
         if (mm.selected(Catalog.MIDI)?.id == "dettato") { midiWarn = true } else { requireModel(Catalog.MIDI) { vm.runMidi() } }
     }
+    // Generar: si la descripción parece español y el traductor no está descargado, se ofrece descargarlo o seguir sin traducir.
+    var needSkip by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val startGen: (Boolean) -> Unit = { sfx ->
+        val tm = mm.selected(Catalog.TRANSLATE)
+        if (vm.wantsTranslationNeedsModel() && tm != null && !mm.isReady(tm.id)) {
+            needSkip = { vm.runGenerate(sfx, translate = false) }
+            need = Catalog.TRANSLATE to { vm.runGenerate(sfx) }
+        } else vm.runGenerate(sfx)
+    }
     val hasAudio = vm.audio != null
     val isGen = kind == ToolKind.GENERATE || kind == ToolKind.SFX
     // Mientras corre un trabajo largo: la pantalla no se apaga (se evita que el sistema duerma la CPU) y el título no se anima (menos calor).
@@ -183,8 +192,8 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                                     when (kind) {
                                         ToolKind.MIDI -> if (vm.notes.isNotEmpty() && vm.midiDirty) confirmReplace = true else startMidi()
                                         ToolKind.STEMS -> stemsWarn = true
-                                        ToolKind.GENERATE -> requireModel(Catalog.GENERATE) { vm.runGenerate() }
-                                        ToolKind.SFX -> requireModel(Catalog.SFX) { vm.runGenerate(sfx = true) }
+                                        ToolKind.GENERATE -> requireModel(Catalog.GENERATE) { startGen(false) }
+                                        ToolKind.SFX -> requireModel(Catalog.SFX) { startGen(true) }
                                         else -> vm.runAnalyze(major, minor)
                                     }
                                 },
@@ -225,6 +234,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
                     ToolKind.STEMS -> StemsPanel(vm, resultMod) { saveReq = it }
                     ToolKind.ANALYZE -> AnalyzePanel(vm, resultMod)
                     ToolKind.GENERATE, ToolKind.SFX -> Column(resultMod.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (vm.genTranslated.isNotEmpty()) Text(stringResource(R.string.gen_translated, vm.genTranslated), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(stringResource(if (kind == ToolKind.SFX) R.string.sfx_gen_ai_label else R.string.gen_ai_label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         vm.genLastSeed?.let { sd ->
                             // Tocar la semilla la copia al portapapeles (con la misma descripción y ajustes da el mismo resultado).
@@ -255,7 +265,9 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
 
     // ---- Diálogos ----
     need?.let { (g, a) ->
-        NeedModelDialog(g, onDismiss = { need = null }, onManage = { need = null; nav.push(Screen.Models) }, onReady = { need = null; a() })
+        val skip = needSkip.takeIf { g == Catalog.TRANSLATE }
+        NeedModelDialog(g, onDismiss = { need = null; needSkip = null }, onManage = { need = null; needSkip = null; nav.push(Screen.Models) }, onReady = { need = null; needSkip = null; a() },
+            onSkip = skip?.let { s -> { need = null; needSkip = null; s() } })
     }
     if (micWhy) AlertDialog(
         onDismissRequest = { micWhy = false },
@@ -305,7 +317,7 @@ fun ToolScreen(kind: ToolKind, vm: ToolsViewModel, nav: Nav, onBack: () -> Unit)
     saveReq?.let { req ->
         val midi = req == SaveReq.Midi
         val base = when (req) {
-            SaveReq.Audio -> Saver.defaultName("Audia")
+            SaveReq.Audio -> Saver.defaultName("Audia", if (vm.audioIsGenerated) vm.genLastPrompt else "")
             SaveReq.Midi -> Saver.defaultName("Audia")
             SaveReq.Mix -> Saver.defaultName("Audia_mix")
             is SaveReq.Stem -> Saver.defaultName("Audia_" + stemFileName(vm.stemKind, req.index))

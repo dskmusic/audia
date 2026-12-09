@@ -74,6 +74,7 @@ fun SettingsScreen(nav: Nav) {
             OutlinedButton({ nav.push(Screen.Models) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.manage_models)) }
             SwitchRow(R.string.wifi_only, R.string.wifi_only_hint, p.wifiOnly) { p.wifiOnly = it }
             SwitchRow(R.string.accel, R.string.accel_hint, p.accel) { p.accel = it }
+            SwitchRow(R.string.translate_setting, R.string.translate_hint, p.translatePrompts) { p.translatePrompts = it }
             HorizontalDivider()
             Section(R.string.interface_section)
             SwitchRow(R.string.hint_scroll, R.string.hint_scroll_hint, p.hintScroll) { p.hintScroll = it }

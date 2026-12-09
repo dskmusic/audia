@@ -27,6 +27,7 @@ AI models (NOT included in the app or in this repository; downloaded on demand b
 - Stable Audio 3 Small (Stability AI, GGUF q8 by audio.cpp). This Stability AI Model is licensed under the Stability AI Community
   License, Copyright (c) Stability AI Ltd. All Rights Reserved. Powered by Stability AI. Free below USD 1M of annual revenue.
 - Stable Audio 3 Small SFX (Stability AI, GGUF q8 by audio.cpp), same Stability AI Community License; mirrored in the "models" release of this repository.
+- Opus-MT es-en (Helsinki-NLP, CC-BY-4.0; ONNX int8 export by Xenova) translates prompts on device; mirrored in the "models" release.
 Model licenses and attributions apply to the downloaded files.
 
 Native engine: audio.cpp (https://github.com/0xShug0/audio.cpp, Copyright 2026 ShugoAI LLC, Apache-2.0) built with ggml

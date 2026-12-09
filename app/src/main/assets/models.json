@@ -150,6 +150,39 @@
           "url": "https://github.com/dskmusic/audia/releases/download/models/stable-audio-3-small-sfx-q8_0.gguf"
         }
       ]
+    },
+    {
+      "id": "opusmt_es_en",
+      "group": "translate",
+      "tier": "light",
+      "name": "Opus-MT es→en",
+      "license": "CC-BY-4.0",
+      "files": [
+        {
+          "name": "encoder_model_int8.onnx",
+          "size": 52726552,
+          "sha256": "95c683fb78df9130c1e55f08d800034317cfec7e5e4158952837e49b8e5002af",
+          "url": "https://github.com/dskmusic/audia/releases/download/models/opusmt_es_en-encoder_model_int8.onnx"
+        },
+        {
+          "name": "decoder_model_merged_int8.onnx",
+          "size": 60013017,
+          "sha256": "b82f5aea7ae48a982a12a4e7515da064c364c52e327a25d0b75e7edce4d97194",
+          "url": "https://github.com/dskmusic/audia/releases/download/models/opusmt_es_en-decoder_model_merged_int8.onnx"
+        },
+        {
+          "name": "source.spm",
+          "size": 825924,
+          "sha256": "e236ee6d866b635c0142114f8647f39831f9d92534aa2aad75c942f6a78ad0e3",
+          "url": "https://github.com/dskmusic/audia/releases/download/models/opusmt_es_en-source.spm"
+        },
+        {
+          "name": "vocab.json",
+          "size": 1720044,
+          "sha256": "b074b4cca0036ade5a39ea97faabd534e1015482c480fc2cb02c6481983eb163",
+          "url": "https://github.com/dskmusic/audia/releases/download/models/opusmt_es_en-vocab.json"
+        }
+      ]
     }
   ]
 }

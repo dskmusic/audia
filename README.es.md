@@ -13,15 +13,16 @@
   - Forma de onda con un color por pista (una pista silenciada desaparece de ella), mezclador con volumen / silencio / solo, y exportación de la mezcla o de cada pista.
 - **Tempo y tonalidad**: BPM y tonalidad con análisis de señal clásico (sin modelo).
 - **Generar loops (experimental)**: describe un sonido y Stable Audio 3 crea un loop o sample de 5–30 s en tu dispositivo (etiquetado como generado con IA). Úsalo en las otras herramientas o guárdalo.
+- **Generar efectos / SFX (experimental)**: describe un efecto de sonido (impactos, pasos, puertas, clima, máquinas, animales, ambientes…) y Stable Audio 3 SFX crea un clip de 2–30 s en tu dispositivo. El **loop continuo** opcional funde el final con el principio para que los sonidos constantes (un motor, la lluvia) se repitan sin corte. Los archivos guardados llevan tu descripción en el nombre. Si escribes la descripción en español, un modelo pequeño en el dispositivo (Opus-MT, 115 MB, opcional en Ajustes) la traduce antes al inglés para obtener mejores resultados.
 - **Audio a MIDI (experimental)**: dos motores — Basic Pitch (rápido) y Dettato (multi-instrumento, lento, Apache-2.0) — con piano roll editable, transporte (reproducir, parar, bucle, mover), reproducción con sintetizador y ajustes de detección (modo melodía, sensibilidad, nota más corta, filtro de notas fantasma, detectar a partir de una pista separada). Exporta `.mid`.
 - **Guardar** en `Music/Audia` como WAV o M4A (AAC) con diálogo de nombre y tasa de bits, o compartir. Español / inglés, temas claro / oscuro / OLED, color de acento a elegir.
 
 ## Capturas
 <p align="center">
-<img src=".github/images/en/01.jpg" width="180" />
-<img src=".github/images/en/02.jpg" width="180" />
-<img src=".github/images/en/03.jpg" width="180" />
-<img src=".github/images/en/04.jpg" width="180" />
+<img src=".github/images/es/01.jpg" width="180" />
+<img src=".github/images/es/02.jpg" width="180" />
+<img src=".github/images/es/03.jpg" width="180" />
+<img src=".github/images/es/04.jpg" width="180" />
 </p>
 
 ## Privacidad
@@ -34,6 +35,8 @@ Los modelos **no** van en el APK ni en este repositorio. El catálogo es un dato
 |---|---|---|
 | Audio a MIDI | Basic Pitch / Dettato | 0,2 / 72 MB |
 | Generar loops | Stable Audio 3 Small (q8) | 1,6 GB |
+| Generar efectos (SFX) | Stable Audio 3 Small SFX (q8) | 1,6 GB |
+| Traducción de la descripción (es → en) | Opus-MT es-en (int8) | 115 MB |
 | Separar pistas (completa) | HTDemucs | 290 MB |
 | Karaoke | MDX-Net 9482 / KARA / Inst Main / Inst HQ 3 | 28 / 28 / 50 / 63 MB |
 
